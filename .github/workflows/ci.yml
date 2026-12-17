@@ -1,6 +1,6 @@
 name: CI
 
-# Compiles the app and its test target on every pull request and push to main, so a PR that
+# Compiles the app and its test target on every pull request, so a PR that
 # doesn't build never reaches a reviewer. The build is for a generic iOS device with code
 # signing off: that proves the code compiles against the SDK without needing certificates,
 # and it matches how the app is actually run (on a phone; the simulator can't do Bluetooth
@@ -11,8 +11,6 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
