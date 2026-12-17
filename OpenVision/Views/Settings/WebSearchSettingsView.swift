@@ -15,44 +15,44 @@ struct WebSearchSettingsView: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Tavily API Key")
+                    Text("Ключ API Tavily")
                         .font(.caption).foregroundColor(.secondary)
                     SecureField("tvly-…", text: $apiKey)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
                 }
             } header: {
-                Text("Tavily (recommended)")
+                Text("Tavily (рекомендовано)")
             } footer: {
                 if apiKey.trimmingCharacters(in: .whitespaces).isEmpty {
                     Label(keenableEnabled
-                          ? "No key — web search uses Keenable, then DuckDuckGo if Keenable has no answer."
-                          : "No key — web search falls back to DuckDuckGo, which is weak for live news, prices, and scores.",
+                          ? "Без ключа — пошук використовує Keenable, потім DuckDuckGo, якщо Keenable не має відповіді."
+                          : "Без ключа пошук використовує DuckDuckGo, який менш надійний для поточних новин, цін і результатів.",
                           systemImage: "info.circle")
                         .font(.caption).foregroundColor(.secondary)
                 } else {
-                    Label("Tavily configured — live web content enabled.", systemImage: "checkmark.circle.fill")
+                    Label("Tavily налаштовано — доступ до актуальних даних увімкнено.", systemImage: "checkmark.circle.fill")
                         .font(.caption).foregroundColor(.green)
                 }
             }
 
             Section {
-                Toggle("Search with Keenable", isOn: $keenableEnabled)
+                Toggle("Пошук через Keenable", isOn: $keenableEnabled)
                 if keenableEnabled {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Keenable API Key (optional)")
+                        Text("Ключ API Keenable (необовʼязково)")
                             .font(.caption).foregroundColor(.secondary)
-                        SecureField("Leave empty to use it without a key", text: $keenableKey)
+                        SecureField("Залиш порожнім для використання без ключа", text: $keenableKey)
                             .autocapitalization(.none)
                             .autocorrectionDisabled()
                     }
                 }
             } header: {
-                Text("Keenable (optional)")
+                Text("Keenable (необовʼязково)")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("When on, your search queries are sent to Keenable (keenable.ai), which logs them. Runs after Tavily and before DuckDuckGo.")
-                    Link("Keenable data policy", destination: URL(string: "https://docs.keenable.ai/data-privacy")!)
+                    Text("Якщо увімкнено, пошукові запити надсилаються до Keenable (keenable.ai), який їх записує. Працює після Tavily та перед DuckDuckGo.")
+                    Link("Політика даних Keenable", destination: URL(string: "https://docs.keenable.ai/data-privacy")!)
                 }
                 .font(.caption)
             }
@@ -60,18 +60,18 @@ struct WebSearchSettingsView: View {
             Section {
                 Link(destination: URL(string: "https://app.tavily.com")!) {
                     HStack {
-                        Text("Get a free Tavily key")
+                        Text("Отримати безкоштовний ключ Tavily")
                         Spacer()
                         Image(systemName: "arrow.up.right.square").foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Help")
+                Text("Допомога")
             } footer: {
-                Text("Tavily is a search API built for AI assistants — it returns real, current content (news, prices, scores) rather than just links, which is what lets the model actually answer live questions. The free tier covers everyday use. When set, it's the primary web-search source; DuckDuckGo stays the keyless fallback.")
+                Text("Tavily — пошуковий API для ШІ-помічників, що повертає актуальний вміст (новини, ціни, результати), а не лише посилання. Безкоштовний тариф підходить для щоденних запитів. Після налаштування він є основним джерелом пошуку; DuckDuckGo залишається резервним без ключа.")
             }
         }
-        .navigationTitle("Web Search")
+        .navigationTitle("Пошук в інтернеті")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             apiKey = settingsManager.settings.tavilyAPIKey
@@ -81,7 +81,7 @@ struct WebSearchSettingsView: View {
         .onDisappear { save() }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }
+                Button("Зберегти") { save() }
             }
         }
     }

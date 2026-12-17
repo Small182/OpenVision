@@ -67,7 +67,7 @@ struct VoiceAgentView: View {
                 } else if meetingNotes.summarizingID != nil {
                     HStack(spacing: 6) {
                         ProgressView().tint(.white).scaleEffect(0.7)
-                        Text("Writing meeting notes…").font(.caption.bold())
+                        Text("Створення нотаток зустрічі…").font(.caption.bold())
                     }
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
@@ -148,7 +148,7 @@ struct VoiceAgentView: View {
                                 .scaleEffect(1.5)
                         )
 
-                    Text("LIVE")
+                    Text("НАЖИВО")
                         .font(.caption.bold())
                         .foregroundColor(.white)
 
@@ -172,7 +172,7 @@ struct VoiceAgentView: View {
 
             Spacer()
 
-            // Transient "Saved to Photos" / failure status after a recording finishes.
+            // Transient "Збережено у Фото" / failure status after a recording finishes.
             if let status = viewModel.recordingStatus {
                 Text(status)
                     .font(.caption.bold())
@@ -192,7 +192,7 @@ struct VoiceAgentView: View {
                     .foregroundColor(meetingNotes.isActive ? .orange : .white)
                     .padding(.horizontal, 4)
             }
-            .accessibilityLabel(meetingNotes.isActive ? "Stop meeting notes" : "Start meeting notes")
+            .accessibilityLabel(meetingNotes.isActive ? "Зупинити запис зустрічі" : "Почати запис зустрічі")
 
             // POV recording toggle (glasses video + as-heard audio → Photos).
             if glassesManager.isRegistered {
@@ -204,7 +204,7 @@ struct VoiceAgentView: View {
                         .foregroundColor(viewModel.isRecording ? .red : .white)
                         .padding(.horizontal, 4)
                 }
-                .accessibilityLabel(viewModel.isRecording ? "Stop recording" : "Record point of view")
+                .accessibilityLabel(viewModel.isRecording ? "Зупинити запис" : "Записати відео від першої особи")
             }
 
             // Glasses status
@@ -239,7 +239,7 @@ struct VoiceAgentView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Circle().fill(.orange).frame(width: 8, height: 8)
-                Text("Taking notes").font(.caption.bold())
+                Text("Запис нотаток").font(.caption.bold())
                 if let started = meetingNotes.startedAt {
                     TimelineView(.periodic(from: started, by: 1)) { context in
                         Text(MeetingNotesLogic.clock(context.date.timeIntervalSince(started)))
@@ -248,7 +248,7 @@ struct VoiceAgentView: View {
                     }
                 }
                 Spacer()
-                Button("Stop") { viewModel.toggleMeetingNotes() }
+                Button("Зупинити") { viewModel.toggleMeetingNotes() }
                     .font(.caption.bold())
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -256,7 +256,7 @@ struct VoiceAgentView: View {
             }
             Text(meetingNotes.statusLine
                  ?? (meetingNotes.liveLine.isEmpty
-                     ? "Listening… say \(MeetingNotesLogic.stopHint(localeID: settingsManager.settings.meetingLanguage)) to finish."
+                     ? "Слухаю… скажи \(MeetingNotesLogic.stopHint(localeID: settingsManager.settings.meetingLanguage)), щоб завершити."
                      : meetingNotes.liveLine))
                 .font(.caption)
                 .lineLimit(2)
@@ -291,23 +291,23 @@ struct VoiceAgentView: View {
                         Text(settingsManager.settings.backendDisplayName)
                             .font(.headline)
                             .foregroundColor(Theme.heading)
-                        Text("Say \"stop video\" to exit")
+                        Text("Скажи «зупини відео», щоб вийти")
                             .font(.caption)
                             .foregroundColor(Theme.textSecondary)
                     }
                 } else if viewModel.agentState == .idle && settingsManager.settings.wakeWordEnabled {
                     VStack(spacing: 8) {
-                        Text("What can I see?")
+                        Text("Що я бачу?")
                             .font(.system(size: 30, weight: .bold, design: .rounded))
                             .foregroundColor(Theme.heading)
                         if viewModel.isVoiceReady {
-                            Text("Say \"\(settingsManager.settings.wakeWord)\" or tap the orb")
+                            Text("Скажи «\(settingsManager.settings.wakeWord)» або натисни на сферу")
                                 .font(.subheadline)
                                 .foregroundColor(Theme.textSecondary)
                         } else {
                             HStack(spacing: 8) {
                                 ProgressView().tint(Theme.accent).scaleEffect(0.8)
-                                Text("Initializing voice…")
+                                Text("Підготовка голосу…")
                                     .font(.subheadline)
                                     .foregroundColor(Theme.textSecondary)
                             }

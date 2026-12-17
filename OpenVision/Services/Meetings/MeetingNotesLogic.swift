@@ -14,6 +14,7 @@ enum MeetingNotesLogic {
         "start the meeting notes", "take notes for this meeting", "take notes of this meeting",
         "record this meeting", "record the meeting", "transcribe this meeting", "transcribe the meeting",
         "start transcribing", "meeting mode",
+        "почни запис зустрічі", "почати запис зустрічі", "запиши зустріч", "почни запис нотаток", "почни нотувати", "записуй зустріч",
         // Hinglish. The wake-word recognizer is English, so these arrive romanized.
         "notes lena shuru karo", "notes shuru karo", "meeting notes shuru karo", "notes lena start karo",
         "notes start karo", "notes likhna shuru karo",
@@ -28,6 +29,7 @@ enum MeetingNotesLogic {
         "let's start a new chat", "start a new chat", "start new chat", "new chat",
         "let's start over", "start over",
         "clear the conversation", "clear conversation", "clear context",
+        "почни нову розмову", "нова розмова", "новий чат", "почни новий чат", "зміни тему", "нова тема", "почнімо спочатку", "очисти контекст",
     ]
 
     /// Phrases that end meeting notes, heard in the meeting transcript itself.
@@ -35,6 +37,7 @@ enum MeetingNotesLogic {
         "stop taking notes", "stop the notes", "stop meeting notes", "stop the meeting notes",
         "stop note taking", "end meeting notes", "end the meeting notes", "finish taking notes",
         "stop transcribing", "stop recording the meeting", "end the meeting recording",
+        "зупини запис зустрічі", "зупини запис нотаток", "заверши запис зустрічі", "припини запис зустрічі", "зупини запис", "припини нотувати",
         // Hindi, as the Hindi recognizer writes it.
         "मीटिंग नोट्स बंद करो", "नोट्स लेना बंद करो", "नोट्स लेना बंद कर दो", "नोट्स बंद करो",
         "नोट्स बंद कर दो", "नोट बंद करो",
@@ -45,6 +48,7 @@ enum MeetingNotesLogic {
     /// What to tell the user to say to stop, for the chosen language. The Stop button always works.
     static func stopHint(localeID: String) -> String {
         let id = localeID.isEmpty ? Locale.current.identifier : localeID
+        if id.hasPrefix("uk") { return "«зупини запис зустрічі»" }
         if id.hasPrefix("hi") { return "\"stop taking notes\" or \"नोट्स बंद करो\"" }
         if id == MeetingLanguage.mixedIndia { return "\"stop taking notes\" or \"notes band karo\"" }
         return "\"stop taking notes\""
@@ -54,6 +58,7 @@ enum MeetingNotesLogic {
     private static let commandFillers: Set<String> = [
         "ok", "okay", "hey", "vision", "please", "now", "can", "you", "could", "would", "just",
         "go", "ahead", "and", "thanks", "thank", "ji", "abhi", "yaar",
+        "привіт", "рей", "окей", "віжн", "будь", "ласка", "зараз", "дякую", "можеш", "давай",
     ]
 
     /// A start phrase that is the whole command: every other word must be a filler (wake word,
@@ -81,7 +86,7 @@ enum MeetingNotesLogic {
     }
 
     /// Fillers allowed after a stop phrase ("stop taking notes please", "notes band karo abhi").
-    private static let trailingFillers = "please|now|thanks|thank you|ji|abhi|yaar|अभी|जी|कृपया|धन्यवाद"
+    private static let trailingFillers = "please|now|thanks|thank you|ji|abhi|yaar|अभी|जी|कृपया|धन्यवाद|будь ласка|дякую|зараз"
 
     /// If `text` ENDS with a stop phrase (allowing a filler like "please" after it), the
     /// transcript before it, with a wake word such as "ok vision" just before it removed. nil
@@ -104,7 +109,7 @@ enum MeetingNotesLogic {
         var before = String(text[..<range.lowerBound])
         // Drop a wake word said right before the stop phrase ("..., ok vision, stop taking notes").
         let wake = try? NSRegularExpression(
-            pattern: "[\\s,.!?।]*(ok(ay)?|hey|ओके|ओकेय|हे)?[\\s,]*(vision|विज़न|विजन)[\\s,.!?।]*$",
+            pattern: "[\\s,.!?।]*(ok(ay)?|hey|привіт|окей|ओके|ओकेय|हे)?[\\s,]*(vision|рей|віжн|विज़न|विजन)[\\s,.!?।]*$",
             options: .caseInsensitive)
         if let wake {
             before = wake.stringByReplacingMatches(in: before, range: NSRange(before.startIndex..., in: before), withTemplate: "")
@@ -283,6 +288,15 @@ enum MeetingNotesLogic {
     /// What's said aloud when the summary is ready: short, because the full notes are in the app.
     static func spokenRecap(_ s: MeetingSummary) -> String {
         var parts: [String] = []
+        // Ukrainian summaries should be spoken by the default Ukrainian system voice.
+        let combined = ([s.overview] + s.decisions + s.actionItems.map(\.spoken)).joined(separator: " ")
+        if combined.unicodeScalars.contains(where: { (0x0400...0x052F).contains(Int($0.value)) }) {
+            if !s.overview.isEmpty { parts.append(TextChunking.sentences(s.overview).first ?? s.overview) }
+            parts.append("Рішень: \(s.decisions.count). Завдань: \(s.actionItems.count).")
+            if let first = s.actionItems.first { parts.append("Перше завдання: \(first.spoken).") }
+            parts.append("Повні нотатки у вкладці «Зустрічі».")
+            return parts.joined(separator: " ")
+        }
         // The voices speak English; a summary in Devanagari or another script would come out as
         // noise, so it's left to the screen.
         if !s.overview.isEmpty, isMostlyLatin(s.overview) {

@@ -19,36 +19,36 @@ struct KokoroSettingsView: View {
                 HStack {
                     Image(systemName: kokoro.isModelReady ? "checkmark.seal.fill" : "arrow.down.circle")
                         .foregroundStyle(kokoro.isModelReady ? .green : .orange)
-                    Text(kokoro.isModelReady ? "Model ready" : "Not downloaded")
+                    Text(kokoro.isModelReady ? "Модель готова" : "Не завантажено")
                         .foregroundStyle(kokoro.isModelReady ? .green : .primary)
                 }
             } header: {
-                Text("Status")
+                Text("Стан")
             } footer: {
-                Text("Kokoro-82M is a natural on-device neural voice running via Apple MLX — private and offline once downloaded (~600 MB). Best paired with the Apple Intelligence backend, or when the local Gemma model isn't loaded, to leave memory headroom.")
+                Text("Kokoro-82M — локальний нейроголос Apple MLX, приватний та офлайн після завантаження (~600 МБ). Краще працює з Apple Intelligence або коли локальна Gemma не завантажена, щоб залишити запас памʼяті. Українську мову Kokoro не підтримує.")
             }
 
             Section {
                 if isDownloading {
                     VStack(alignment: .leading, spacing: 8) {
                         ProgressView(value: kokoro.downloadProgress)
-                        Text("Downloading… \(Int(kokoro.downloadProgress * 100))%")
+                        Text("Завантаження… \(Int(kokoro.downloadProgress * 100))%")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } else {
                     Button {
                         download()
                     } label: {
-                        Label(kokoro.isModelReady ? "Re-download Model" : "Download Model", systemImage: "arrow.down.circle")
+                        Label(kokoro.isModelReady ? "Завантажити модель повторно" : "Завантажити модель", systemImage: "arrow.down.circle")
                     }
                 }
                 if let downloadError {
                     Text(downloadError).font(.caption).foregroundStyle(.red)
                 }
             } header: {
-                Text("Model")
+                Text("Модель")
             } footer: {
-                Text("Keep the app open during download and use Wi-Fi. Voices download automatically the first time you use them.")
+                Text("Під час завантаження залиш застосунок відкритим і використовуй Wi-Fi. Голоси завантажуються автоматично під час першого використання.")
             }
 
             if modelSizeBytes > 0 && !isDownloading {
@@ -58,17 +58,17 @@ struct KokoroSettingsView: View {
                         modelSizeBytes = 0
                     } label: {
                         HStack {
-                            Label("Delete Kokoro Model", systemImage: "trash")
+                            Label("Видалити модель Kokoro", systemImage: "trash")
                             Spacer()
                             Text(sizeText).font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 } footer: {
-                    Text("Removes the model and downloaded voices to free storage. You can re-download anytime.")
+                    Text("Видаляє модель і завантажені голоси, звільняючи місце. Можна завантажити повторно будь-коли.")
                 }
             }
         }
-        .navigationTitle("Kokoro Voice")
+        .navigationTitle("Голос Kokoro")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { modelSizeBytes = KokoroTTSService.downloadedSizeBytes() }
     }

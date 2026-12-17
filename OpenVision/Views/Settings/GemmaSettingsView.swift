@@ -22,7 +22,7 @@ struct GemmaSettingsView: View {
     private var selectedIsDownloaded: Bool { isDownloaded(selectedModel) }
     private var activeModelId: String { settingsManager.settings.localGemmaModelId }
 
-    /// "Downloaded" means most of the WEIGHTS are on disk. A snapshot holding only configs and
+    /// "Завантажено" means most of the WEIGHTS are on disk. A snapshot holding only configs and
     /// tokenizer (~20 MB) used to pass a `> 0` check and made missing models look ready.
     private func isDownloaded(_ model: GemmaLocalModel) -> Bool {
         (sizes[model.modelId] ?? 0) >= model.expectedDownloadBytes / 2
@@ -39,16 +39,16 @@ struct GemmaSettingsView: View {
                     }
                 }
             } header: {
-                Text("Model")
+                Text("Модель")
             } footer: {
-                Text("Runs entirely on-device via Apple MLX. Requires iOS 18+ and a physical device — no API key, no cloud, works offline. Tap a downloaded model to make it active.\n\nRule of thumb: smaller = faster but forgetful; bigger = better follow-ups and memory. SmolVLM2 is the best mix of vision + conversation.")
+                Text("Працює повністю на пристрої через Apple MLX. Потрібні iOS 18+ і фізичний пристрій — без ключа API, хмари та підключення до інтернету. Натисни на завантажену модель, щоб активувати її.\n\nМенші моделі швидші, але мають слабшу памʼять. Більші — краще розуміють контекст. SmolVLM2 поєднує аналіз фото та розмову.")
             }
 
             Section {
                 if isDownloading {
                     VStack(alignment: .leading, spacing: 8) {
                         ProgressView(value: gemma.downloadProgress)
-                        Text("Downloading… \(Int(gemma.downloadProgress * 100))%")
+                        Text("Завантаження… \(Int(gemma.downloadProgress * 100))%")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -57,7 +57,7 @@ struct GemmaSettingsView: View {
                         download()
                     } label: {
                         Label(
-                            selectedIsDownloaded ? "Re-download Model" : "Download \(selectedModel.displayName)",
+                            selectedIsDownloaded ? "Завантажити модель повторно" : "Завантажити \(selectedModel.displayName)",
                             systemImage: "arrow.down.circle"
                         )
                     }
@@ -69,13 +69,13 @@ struct GemmaSettingsView: View {
                         .foregroundStyle(.red)
                 }
             } header: {
-                Text("Download")
+                Text("Завантажити")
             } footer: {
                 if selectedIsDownloaded {
-                    Label("\(selectedModel.displayName) is ready.", systemImage: "checkmark.seal.fill")
+                    Label("\(selectedModel.displayName) готова.", systemImage: "checkmark.seal.fill")
                         .foregroundStyle(.green)
                 } else {
-                    Text("The first download is several GB — keep the app open and use Wi-Fi.")
+                    Text("Перше завантаження займає кілька ГБ — залиш застосунок відкритим і використовуй Wi-Fi.")
                 }
             }
 
@@ -87,7 +87,7 @@ struct GemmaSettingsView: View {
                         showDeleteConfirm = true
                     } label: {
                         HStack {
-                            Label(isDeleting ? "Deleting…" : "Delete \(selectedModel.displayName)", systemImage: "trash")
+                            Label(isDeleting ? "Видалення…" : "Видалити \(selectedModel.displayName)", systemImage: "trash")
                             Spacer()
                             Text(sizeText).font(.caption).foregroundStyle(.secondary)
                         }
@@ -95,25 +95,25 @@ struct GemmaSettingsView: View {
                     .disabled(isDeleting)
                 } footer: {
                     Text(selectedIsDownloaded
-                         ? "Removes \(sizeText) of model data from your phone (only this model). You can download it again anytime."
-                         : "Removes \(sizeText) of incomplete download data for this model.")
+                         ? "Видаляє \(sizeText) даних цієї моделі з телефона. Можна завантажити повторно будь-коли."
+                         : "Видаляє \(sizeText) незавершеного завантаження цієї моделі.")
                 }
             }
         }
-        .navigationTitle("Local Models")
+        .navigationTitle("Локальні моделі")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             selectedModel = GemmaLocalModel.from(modelId: settingsManager.settings.localGemmaModelId)
             refreshSizes()
             Task.detached { GemmaLocalService.debugDumpHubCache() }
         }
-        .alert("Delete \(selectedModel.displayName)?", isPresented: $showDeleteConfirm) {
-            Button("Delete", role: .destructive) { deleteModel() }
-            Button("Cancel", role: .cancel) {}
+        .alert("Видалити \(selectedModel.displayName)?", isPresented: $showDeleteConfirm) {
+            Button("Видалити", role: .destructive) { deleteModel() }
+            Button("Скасувати", role: .cancel) {}
         } message: {
             Text(selectedSizeBytes > 0
-                 ? "This frees up \(sizeText) of storage. You can re-download it anytime."
-                 : "You can re-download it anytime.")
+                 ? "Це звільнить \(sizeText) памʼяті. Можна завантажити повторно будь-коли."
+                 : "Можна завантажити повторно будь-коли.")
         }
     }
 
@@ -126,7 +126,7 @@ struct GemmaSettingsView: View {
                     Text(model.displayName)
                         .foregroundStyle(.primary)
                     if model.modelId == activeModelId {
-                        Text("ACTIVE")
+                        Text("АКТИВНА")
                             .font(.caption2).fontWeight(.bold)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Capsule().fill(Theme.accent.opacity(0.2)))
@@ -137,11 +137,11 @@ struct GemmaSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if downloaded {
-                    Text("Downloaded • \(ByteCountFormatter.string(fromByteCount: sizes[model.modelId] ?? 0, countStyle: .file))")
+                    Text("Завантажено • \(ByteCountFormatter.string(fromByteCount: sizes[model.modelId] ?? 0, countStyle: .file))")
                         .font(.caption2)
                         .foregroundStyle(.green)
                 } else if (sizes[model.modelId] ?? 0) > 0 {
-                    Text("Incomplete — download again")
+                    Text("Не завершено — завантажити повторно")
                         .font(.caption2)
                         .foregroundStyle(.orange)
                 }

@@ -17,7 +17,7 @@ struct TelemetrySettingsView: View {
             pushSection
             privacySection
         }
-        .navigationTitle("Telemetry")
+        .navigationTitle("Телеметрія")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // Sampling only runs while this screen is open unless push is on — no point paying
@@ -32,27 +32,27 @@ struct TelemetrySettingsView: View {
     // MARK: - Live device state
 
     private var liveSection: some View {
-        Section("Device") {
+        Section("Пристрій") {
             if let system = metrics.latestSystem {
-                metricRow("Memory", String(format: "%.0f / %.0f MB",
+                metricRow("Памʼять", String(format: "%.0f / %.0f MB",
                                            system.memoryFootprintMB, system.memoryTotalMB))
-                metricRow("Jetsam headroom", String(format: "%.0f MB", system.memoryAvailableMB),
+                metricRow("Запас оперативної памʼяті", String(format: "%.0f MB", system.memoryAvailableMB),
                           tint: system.memoryAvailableMB < 500 ? .orange : nil)
                 metricRow("CPU", String(format: "%.0f%%", system.cpuPercent))
-                metricRow("Thermal", system.thermalLabel.capitalized,
+                metricRow("Нагрівання", system.thermalLabel.capitalized,
                           tint: system.thermalLevel >= 2 ? .orange : nil)
                 if let battery = system.batteryLevel {
-                    metricRow("Battery", String(format: "%.0f%%", battery * 100))
+                    metricRow("Акумулятор", String(format: "%.0f%%", battery * 100))
                 }
                 if system.isLowPowerMode {
-                    metricRow("Low power mode", "On", tint: .orange)
+                    metricRow("Режим енергозбереження", "Увімкнено", tint: .orange)
                 }
             } else {
-                Text("Sampling…").foregroundStyle(.secondary)
+                Text("Збір даних…").foregroundStyle(.secondary)
             }
 
-            Text("iOS exposes no temperature sensor or per-core clocks — thermal is a four-level "
-                 + "state, and CPU is this app's threads summed across cores (>100% is normal).")
+            Text("iOS не надає показників температури чи частот ядер — тепловий стан має чотири рівні, "
+                 + "а CPU — сумарне навантаження потоків застосунку на ядра (>100% — нормально).")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -61,9 +61,9 @@ struct TelemetrySettingsView: View {
     // MARK: - Turn latency
 
     private var turnsSection: some View {
-        Section("Recent turns") {
+        Section("Останні запити") {
             if metrics.recentTurns.isEmpty {
-                Text("No turns recorded yet.").foregroundStyle(.secondary)
+                Text("Запитів ще не записано.").foregroundStyle(.secondary)
             } else {
                 ForEach(metrics.recentTurns.prefix(8)) { turn in
                     turnRow(turn)
@@ -78,10 +78,10 @@ struct TelemetrySettingsView: View {
                 Text(turn.perceivedLatency.map { String(format: "%.2fs", $0) } ?? "—")
                     .font(.system(.title3, design: .monospaced))
                     .fontWeight(.semibold)
-                Text("perceived").font(.caption).foregroundStyle(.secondary)
+                Text("затримка").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 if turn.abandoned {
-                    Text("abandoned").font(.caption2).foregroundStyle(.orange)
+                    Text("перервано").font(.caption2).foregroundStyle(.orange)
                 }
             }
             // The stage breakdown is the whole point: it says WHICH part was slow.
@@ -103,14 +103,14 @@ struct TelemetrySettingsView: View {
         if let v = turn.timeToFirstToken { parts.append(String(format: "ttft %.2f", v)) }
         if let v = turn.generationDuration { parts.append(String(format: "gen %.2f", v)) }
         if let v = turn.ttsLeadIn { parts.append(String(format: "tts %.2f", v)) }
-        return parts.isEmpty ? "no stages recorded" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "етапи не записано" : parts.joined(separator: " · ")
     }
 
     // MARK: - Push configuration
 
     private var pushSection: some View {
         Section {
-            Toggle("Push to InfluxDB", isOn: Binding(
+            Toggle("Надсилати до InfluxDB", isOn: Binding(
                 get: { settingsManager.settings.telemetryEnabled },
                 set: { newValue in
                     settingsManager.settings.telemetryEnabled = newValue
@@ -122,37 +122,37 @@ struct TelemetrySettingsView: View {
                 labelledField("URL", "http://192.168.1.20:8086",
                               text: $settingsManager.settings.telemetryURL,
                               keyboard: .URL)
-                labelledField("Bucket", "metrics", text: $settingsManager.settings.telemetryBucket)
-                labelledField("Org", "openvision", text: $settingsManager.settings.telemetryOrg)
-                labelledField("Token", "InfluxDB v2 token",
+                labelledField("Сховище", "metrics", text: $settingsManager.settings.telemetryBucket)
+                labelledField("Організація", "openvision", text: $settingsManager.settings.telemetryOrg)
+                labelledField("Токен", "InfluxDB v2 token",
                               text: $settingsManager.settings.telemetryToken, secure: true)
-                labelledField("Device tag", "iphone",
+                labelledField("Мітка пристрою", "iphone",
                               text: $settingsManager.settings.telemetryDeviceName)
 
-                Button("Apply & send a sample") {
+                Button("Застосувати й надіслати зразок") {
                     applyTelemetryConfiguration()
                     metrics.sampleNow()
                     metrics.flush()
                 }
 
                 if metrics.isPushEnabled {
-                    Label("Pushing", systemImage: "checkmark.circle.fill")
+                    Label("Надсилання", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                         .font(.caption)
                 }
             }
         } header: {
-            Text("Self-hosted push")
+            Text("Надсилання на власний сервер")
         } footer: {
-            Text("Use your machine's LAN IP or .local name — localhost would mean this phone. "
-                 + "Run the stack from telemetry/docker-compose.yml.")
+            Text("Використовуй IP-адресу компʼютера в LAN або імʼя .local — localhost означає цей телефон. "
+                 + "Запускай стек із telemetry/docker-compose.yml.")
         }
     }
 
     private var privacySection: some View {
         Section {
-            Text("Timings and device health only. Transcripts, replies, prompts, and tool "
-                 + "arguments are never sent.")
+            Text("Лише часові показники та стан пристрою. Транскрипції, відповіді, запити й "
+                 + "аргументи інструментів ніколи не надсилаються.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

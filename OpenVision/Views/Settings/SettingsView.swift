@@ -20,7 +20,7 @@ struct SettingsView: View {
                         AIBackendSettingsView()
                     } label: {
                         HStack {
-                            Label("AI Backend", systemImage: "cpu")
+                            Label("Модель ШІ", systemImage: "cpu")
                             Spacer()
                             Text(settingsManager.settings.aiBackend.displayName)
                                 .foregroundColor(.secondary)
@@ -35,7 +35,7 @@ struct SettingsView: View {
                         WebSearchSettingsView()
                     } label: {
                         HStack {
-                            Label("Web Search", systemImage: "magnifyingglass")
+                            Label("Пошук в інтернеті", systemImage: "magnifyingglass")
                             Spacer()
                             Text(webSearchSummary)
                                 .font(.caption)
@@ -48,14 +48,14 @@ struct SettingsView: View {
                         NavigationLink {
                             AdditionalInstructionsView()
                         } label: {
-                            Label("Custom Instructions", systemImage: "text.quote")
+                            Label("Власні інструкції", systemImage: "text.quote")
                         }
 
                         NavigationLink {
                             MemoriesView()
                         } label: {
                             HStack {
-                                Label("Memories", systemImage: "brain")
+                                Label("Памʼять", systemImage: "brain")
                                 Spacer()
                                 Text("\(settingsManager.settings.memories.count)")
                                     .foregroundColor(.secondary)
@@ -63,7 +63,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("AI")
+                    Text("ШІ")
                 }
 
                 // Hardware Section
@@ -72,7 +72,7 @@ struct SettingsView: View {
                         GlassesSettingsView()
                     } label: {
                         HStack {
-                            Label("Glasses", systemImage: "eyeglasses")
+                            Label("Окуляри", systemImage: "eyeglasses")
                             Spacer()
                             if glassesManager.isRegistered {
                                 Image(systemName: "checkmark.circle.fill")
@@ -84,7 +84,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Hardware")
+                    Text("Пристрої")
                 }
 
                 // Voice Section
@@ -93,19 +93,19 @@ struct SettingsView: View {
                         VoiceSettingsView()
                     } label: {
                         HStack {
-                            Label("Voice Control", systemImage: "mic.fill")
+                            Label("Голосове керування", systemImage: "mic.fill")
                             Spacer()
                             if settingsManager.settings.wakeWordEnabled {
                                 Text(settingsManager.settings.wakeWord)
                                     .foregroundColor(.secondary)
                             } else {
-                                Text("Off")
+                                Text("Вимкнено")
                                     .foregroundColor(.secondary)
                             }
                         }
                     }
                 } header: {
-                    Text("Voice")
+                    Text("Голос")
                 }
 
                 // Advanced Section
@@ -113,49 +113,49 @@ struct SettingsView: View {
                     NavigationLink {
                         DocumentsSettingsView()
                     } label: {
-                        Label("My Documents", systemImage: "books.vertical")
+                        Label("Мої документи", systemImage: "books.vertical")
                     }
 
                     NavigationLink {
                         TelemetrySettingsView()
                     } label: {
-                        Label("Telemetry", systemImage: "chart.line.uptrend.xyaxis")
+                        Label("Телеметрія", systemImage: "chart.line.uptrend.xyaxis")
                     }
 
                     Toggle(isOn: $settingsManager.settings.autoReconnect) {
-                        Label("Auto-Reconnect", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Автопідключення", systemImage: "arrow.triangle.2.circlepath")
                     }
 
                     Toggle(isOn: $settingsManager.settings.showTranscripts) {
-                        Label("Show Transcripts", systemImage: "text.bubble")
+                        Label("Показувати транскрипції", systemImage: "text.bubble")
                     }
                 } header: {
-                    Text("Advanced")
+                    Text("Додатково")
                 }
 
                 // About Section
                 Section {
                     HStack {
-                        Label("Version", systemImage: "info.circle")
+                        Label("Версія", systemImage: "info.circle")
                         Spacer()
                         Text("\(Config.appVersion) (\(Config.buildNumber))")
                             .foregroundColor(.secondary)
                     }
 
                     Link(destination: URL(string: "https://github.com/rayl15/OpenVision")!) {
-                        Label("GitHub Repository", systemImage: "link")
+                        Label("Репозиторій GitHub", systemImage: "link")
                     }
 
                     Link(destination: URL(string: "https://github.com/openclaw/openclaw")!) {
-                        Label("Get OpenClaw", systemImage: "arrow.up.right.square")
+                        Label("Отримати OpenClaw", systemImage: "arrow.up.right.square")
                     }
                 } header: {
-                    Text("About")
+                    Text("Про застосунок")
                 } footer: {
-                    Text("OpenVision is open source under the MIT license.")
+                    Text("OpenVision — застосунок із відкритим кодом за ліцензією MIT.")
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle("Налаштування")
         }
     }
 

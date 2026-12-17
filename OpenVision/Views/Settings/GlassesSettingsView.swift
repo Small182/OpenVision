@@ -25,10 +25,10 @@ struct GlassesSettingsView: View {
                     HStack {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundColor(.green)
-                        Text("Registered")
+                        Text("Зареєстровано")
                             .foregroundColor(.green)
                         Spacer()
-                        Button("Unregister") {
+                        Button("Скасувати реєстрацію") {
                             showingUnregisterConfirmation = true
                         }
                         .foregroundColor(.red)
@@ -36,7 +36,7 @@ struct GlassesSettingsView: View {
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Register with Meta AI app to access your glasses")
+                        Text("Зареєструйся через Meta AI для доступу до окулярів")
                             .font(.subheadline)
                             .foregroundColor(.secondary)
 
@@ -48,10 +48,10 @@ struct GlassesSettingsView: View {
                                 if isRegistering {
                                     ProgressView()
                                         .padding(.trailing, 8)
-                                    Text("Opening Meta AI...")
+                                    Text("Відкриваю Meta AI…")
                                 } else {
                                     Image(systemName: "person.badge.plus")
-                                    Text("Register App")
+                                    Text("Зареєструвати застосунок")
                                 }
                                 Spacer()
                             }
@@ -71,16 +71,16 @@ struct GlassesSettingsView: View {
                     }
                 }
             } header: {
-                Text("Registration")
+                Text("Реєстрація")
             } footer: {
-                Text("Registration opens the Meta AI app where you'll grant OpenVision access to your glasses.")
+                Text("Під час реєстрації відкриється Meta AI, де потрібно дозволити OpenVision доступ до окулярів.")
             }
 
             // Device Status Section
             if glassesManager.isRegistered {
                 Section {
                     HStack {
-                        Text("Connected Devices")
+                        Text("Підключені пристрої")
                         Spacer()
                         Text("\(glassesManager.connectedDeviceCount)")
                             .foregroundColor(.secondary)
@@ -88,7 +88,7 @@ struct GlassesSettingsView: View {
 
                     if let device = glassesManager.connectedDevice {
                         HStack {
-                            Text("Active Device")
+                            Text("Активний пристрій")
                             Spacer()
                             Text(device)
                                 .foregroundColor(.secondary)
@@ -96,23 +96,23 @@ struct GlassesSettingsView: View {
                     }
 
                     HStack {
-                        Text("Streaming")
+                        Text("Передавання відео")
                         Spacer()
                         if glassesManager.isStreaming {
                             HStack(spacing: 4) {
                                 Circle()
                                     .fill(.red)
                                     .frame(width: 8, height: 8)
-                                Text("Active")
+                                Text("Активний")
                                     .foregroundColor(.red)
                             }
                         } else {
-                            Text("Inactive")
+                            Text("Неактивний")
                                 .foregroundColor(.secondary)
                         }
                     }
                 } header: {
-                    Text("Device Status")
+                    Text("Стан пристрою")
                 }
 
                 // Camera Controls
@@ -122,7 +122,7 @@ struct GlassesSettingsView: View {
                             await glassesManager.startStreaming()
                         }
                     } label: {
-                        Label("Start Camera Stream", systemImage: "video")
+                        Label("Запустити камеру", systemImage: "video")
                     }
                     .disabled(glassesManager.isStreaming)
 
@@ -135,11 +135,11 @@ struct GlassesSettingsView: View {
                             do {
                                 try await Wearables.shared.openDATGlassesAppUpdate()
                             } catch {
-                                glassesManager.errorMessage = "Glasses app update hand-off failed: \(error.localizedDescription)"
+                                glassesManager.errorMessage = "Не вдалося передати запит оновлення окулярів: \(error.localizedDescription)"
                             }
                         }
                     } label: {
-                        Label("Install/Update Glasses App", systemImage: "arrow.down.circle")
+                        Label("Встановити / оновити застосунок окулярів", systemImage: "arrow.down.circle")
                     }
 
                     Button {
@@ -147,7 +147,7 @@ struct GlassesSettingsView: View {
                             await glassesManager.stopStreaming()
                         }
                     } label: {
-                        Label("Stop Camera Stream", systemImage: "video.slash")
+                        Label("Зупинити камеру", systemImage: "video.slash")
                     }
                     .disabled(!glassesManager.isStreaming)
 
@@ -156,13 +156,13 @@ struct GlassesSettingsView: View {
                             await glassesManager.capturePhoto()
                         }
                     } label: {
-                        Label("Capture Photo", systemImage: "camera")
+                        Label("Зробити фото", systemImage: "camera")
                     }
                     .disabled(!glassesManager.isStreaming)
                 } header: {
-                    Text("Camera Controls")
+                    Text("Керування камерою")
                 } footer: {
-                    Text("Use camera controls to test glasses connectivity.")
+                    Text("Використовуй керування камерою для перевірки зʼєднання з окулярами.")
                 }
             }
 
@@ -170,7 +170,7 @@ struct GlassesSettingsView: View {
             Section {
                 Link(destination: URL(string: "https://developer.meta.com/docs/wearables")!) {
                     HStack {
-                        Text("Meta Wearables Documentation")
+                        Text("Документація Meta Wearables")
                         Spacer()
                         Image(systemName: "arrow.up.right.square")
                             .foregroundColor(.secondary)
@@ -180,30 +180,30 @@ struct GlassesSettingsView: View {
                 NavigationLink {
                     TroubleshootingView()
                 } label: {
-                    Text("Troubleshooting")
+                    Text("Усунення несправностей")
                 }
             } header: {
-                Text("Help")
+                Text("Допомога")
             }
         }
-        .navigationTitle("Glasses")
+        .navigationTitle("Окуляри")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
-            "Unregister Glasses",
+            "Відʼєднати окуляри",
             isPresented: $showingUnregisterConfirmation,
             titleVisibility: .visible
         ) {
-            Button("Unregister", role: .destructive) {
+            Button("Скасувати реєстрацію", role: .destructive) {
                 Task {
                     await glassesManager.unregister()
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Скасувати", role: .cancel) {}
         } message: {
-            Text("This will disconnect your glasses from OpenVision. You'll need to re-register to use them again.")
+            Text("Окуляри буде відʼєднано від OpenVision. Для повторного використання знадобиться реєстрація.")
         }
-        .alert("Error", isPresented: .constant(glassesManager.errorMessage != nil)) {
-            Button("OK") {
+        .alert("Помилка", isPresented: .constant(glassesManager.errorMessage != nil)) {
+            Button("ОК") {
                 glassesManager.errorMessage = nil
             }
         } message: {
@@ -240,37 +240,37 @@ struct GlassesSettingsView: View {
 struct TroubleshootingView: View {
     var body: some View {
         List {
-            Section("Registration Issues") {
+            Section("Проблеми реєстрації") {
                 TroubleshootingItem(
-                    title: "Meta AI app not opening",
-                    solution: "Make sure Meta AI app is installed and you're signed in."
+                    title: "Meta AI не відкривається",
+                    solution: "Переконайся, що Meta AI встановлено й ти увійшов до акаунта."
                 )
                 TroubleshootingItem(
-                    title: "Registration fails",
-                    solution: "Enable Developer Mode in Meta AI app settings, then try again."
+                    title: "Помилка реєстрації",
+                    solution: "Увімкни режим розробника в Meta AI та спробуй ще раз."
                 )
                 TroubleshootingItem(
-                    title: "App not appearing in Meta AI",
-                    solution: "Check that your Meta App ID is correctly configured."
+                    title: "Застосунок не відображається в Meta AI",
+                    solution: "Перевір правильність налаштування Meta App ID."
                 )
             }
 
-            Section("Connection Issues") {
+            Section("Проблеми зʼєднання") {
                 TroubleshootingItem(
-                    title: "No devices found",
-                    solution: "Ensure your glasses are paired with your iPhone via Bluetooth."
+                    title: "Пристроїв не знайдено",
+                    solution: "Переконайся, що окуляри спарені з iPhone через Bluetooth."
                 )
                 TroubleshootingItem(
-                    title: "Streaming not starting",
-                    solution: "Close other apps that might be using the glasses camera."
+                    title: "Потік відео не запускається",
+                    solution: "Закрий інші застосунки, що можуть використовувати камеру окулярів."
                 )
                 TroubleshootingItem(
-                    title: "Poor video quality",
-                    solution: "Make sure you have good lighting and stable Bluetooth connection."
+                    title: "Низька якість відео",
+                    solution: "Переконайся, що освітлення достатнє, а Bluetooth-зʼєднання стабільне."
                 )
             }
         }
-        .navigationTitle("Troubleshooting")
+        .navigationTitle("Усунення несправностей")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

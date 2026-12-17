@@ -29,7 +29,7 @@ enum Theme {
 
     static let textPrimary = Color.white
     static let textSecondary = Color.white.opacity(0.55)
-    /// Light-green heading tint (the "What can I do…" look).
+    /// Light-green heading tint (the "Чим допомогти…" look).
     static let heading = Color(red: 0.62, green: 0.98, blue: 0.66)
 
     // MARK: - Gradients

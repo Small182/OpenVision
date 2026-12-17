@@ -17,10 +17,10 @@ struct MainTabView: View {
     // MARK: - Tab Enum
 
     enum Tab: String, CaseIterable {
-        case voice = "Voice"
-        case meetings = "Meetings"
-        case history = "History"
-        case settings = "Settings"
+        case voice = "Голос"
+        case meetings = "Зустрічі"
+        case history = "Історія"
+        case settings = "Налаштування"
 
         var icon: String {
             switch self {

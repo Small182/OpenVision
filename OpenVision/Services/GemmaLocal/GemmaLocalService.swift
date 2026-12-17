@@ -76,13 +76,13 @@ enum GemmaLocalModel: String, CaseIterable, Identifiable, Codable {
 
     var detail: String {
         switch self {
-        case .qwen05B: return "0.5B • ~0.4 GB • tiny + fastest — weak at conversation memory"
-        case .gemma2_2B: return "2B • ~1.5 GB • balanced text, good conversation memory"
-        case .qwen3B: return "3B • ~1.9 GB • strongest text + best conversation memory"
-        case .bonsai8B: return "8B • ~1.3 GB • 1-bit Qwen3-8B — strongest text, smallest footprint"
-        case .e2b: return "2B • ~3.6 GB • vision-capable, heaviest"
-        case .smolVLM2_2B: return "2.2B • ~2.6 GB • best all-round: vision + solid memory"
-        case .fastVLM05B: return "0.5B • ~1.0 GB • fastest live vision — weak at conversation memory"
+        case .qwen05B: return "0,5B • ~0,4 ГБ • найшвидша, слабка памʼять розмови"
+        case .gemma2_2B: return "2B • ~1,5 ГБ • збалансований текст, добра памʼять розмови"
+        case .qwen3B: return "3B • ~1,9 ГБ • якісний текст і памʼять розмови"
+        case .bonsai8B: return "8B • ~1,3 ГБ • 1-бітна Qwen3-8B — якісний текст, малий обсяг"
+        case .e2b: return "2B • ~3,6 ГБ • аналіз зображень, найбільша"
+        case .smolVLM2_2B: return "2,2B • ~2,6 ГБ • фото й добра памʼять"
+        case .fastVLM05B: return "0,5B • ~1 ГБ • швидкий аналіз відео, слабка памʼять"
         }
     }
 
@@ -766,7 +766,7 @@ final class GemmaLocalService: ObservableObject {
 
         // Keep replies short — this is spoken aloud on glasses, so long answers get tiresome
         // (and the TTS cuts off after ~a minute). Aim for a couple of natural sentences.
-        var brevity = "You are a hands-free voice assistant for smart glasses. Reply in 2–4 natural sentences — enough detail to be genuinely useful and give a real sense of things, but brief enough to hear comfortably (around 20–30 seconds). Be specific and concrete, not vague. No lists, no markdown, no preamble; just answer."
+        var brevity = "You are a hands-free voice assistant for smart glasses. Reply in 2–4 natural sentences — enough detail to be genuinely useful and give a real sense of things, but brief enough to hear comfortably (around 20–30 seconds). Be specific and concrete, not vague. No lists, no markdown, no preamble; just answer. Respond in Ukrainian unless the user explicitly asks for another language."
         // Hallucination defense: SmolVLM confidently invents details it can't see (research puts
         // its "describe a thing that isn't there" rate near 94%, dropping to ~22% with a grounding
         // prompt). Anchor it to THIS frame and let it admit uncertainty rather than guess — this is

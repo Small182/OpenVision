@@ -26,10 +26,10 @@ struct MemoriesView: View {
                             .font(.largeTitle)
                             .foregroundColor(.secondary)
 
-                        Text("No memories yet")
+                        Text("Спогадів ще немає")
                             .font(.headline)
 
-                        Text("Add memories manually to give the AI context about you.")
+                        Text("Додай спогади вручну, щоб ШІ мав інформацію про тебе.")
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -62,18 +62,18 @@ struct MemoriesView: View {
                                 memoryToDelete = key
                                 showingDeleteConfirmation = true
                             } label: {
-                                Label("Delete", systemImage: "trash")
+                                Label("Видалити", systemImage: "trash")
                             }
                         }
                     }
                 } header: {
-                    Text("Stored Memories")
+                    Text("Збережені спогади")
                 } footer: {
-                    Text("\(settingsManager.settings.memories.count) memories")
+                    Text("Спогадів: \(settingsManager.settings.memories.count)")
                 }
             }
         }
-        .navigationTitle("Memories")
+        .navigationTitle("Памʼять")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -92,19 +92,19 @@ struct MemoriesView: View {
             )
         }
         .confirmationDialog(
-            "Delete Memory",
+            "Видалити спогад",
             isPresented: $showingDeleteConfirmation,
             titleVisibility: .visible
         ) {
-            Button("Delete", role: .destructive) {
+            Button("Видалити", role: .destructive) {
                 if let key = memoryToDelete {
                     settingsManager.deleteMemory(key: key)
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("Скасувати", role: .cancel) {}
         } message: {
             if let key = memoryToDelete {
-                Text("Are you sure you want to delete '\(key)'?")
+                Text("Справді видалити «\(key)»?")
             }
         }
     }
@@ -144,7 +144,7 @@ struct MemoryEditorView: View {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Key")
+                        Text("Ключ")
                             .font(.caption)
                             .foregroundColor(.secondary)
                         TextField("user_name", text: $key)
@@ -153,18 +153,18 @@ struct MemoryEditorView: View {
                             .disabled(!isNewMemory)
                     }
                 } header: {
-                    Text("Identifier")
+                    Text("Ідентифікатор")
                 } footer: {
-                    Text("A short identifier (e.g., 'user_name', 'favorite_color')")
+                    Text("Короткий ідентифікатор (наприклад, user_name, favorite_color)")
                 }
 
                 Section {
                     TextEditor(text: $value)
                         .frame(minHeight: 100)
                 } header: {
-                    Text("Value")
+                    Text("Значення")
                 } footer: {
-                    Text("The information to remember")
+                    Text("Інформація для запамʼятовування")
                 }
 
                 if !isNewMemory {
@@ -174,18 +174,18 @@ struct MemoryEditorView: View {
                         } label: {
                             HStack {
                                 Spacer()
-                                Label("Delete Memory", systemImage: "trash")
+                                Label("Видалити спогад", systemImage: "trash")
                                 Spacer()
                             }
                         }
                     }
                 }
             }
-            .navigationTitle(isNewMemory ? "New Memory" : "Edit Memory")
+            .navigationTitle(isNewMemory ? "Новий спогад" : "Редагувати спогад")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button("Зберегти") {
                         saveMemory()
                         dismiss()
                     }
@@ -193,7 +193,7 @@ struct MemoryEditorView: View {
                 }
 
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button("Скасувати") {
                         dismiss()
                     }
                 }
@@ -203,19 +203,19 @@ struct MemoryEditorView: View {
                 value = existingValue
             }
             .confirmationDialog(
-                "Delete Memory",
+                "Видалити спогад",
                 isPresented: $showingDeleteConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Delete", role: .destructive) {
+                Button("Видалити", role: .destructive) {
                     if let existingKey {
                         settingsManager.deleteMemory(key: existingKey)
                     }
                     dismiss()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button("Скасувати", role: .cancel) {}
             } message: {
-                Text("Are you sure you want to delete this memory?")
+                Text("Справді видалити цей спогад?")
             }
         }
     }

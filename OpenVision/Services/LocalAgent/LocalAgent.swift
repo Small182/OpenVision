@@ -162,7 +162,7 @@ enum LocalAgent {
         // document's excerpts, which are selected per query.
         var perTurn = "The current time is \(now)."
         if let docContext { perTurn += "\n\n" + docContext }
-        let prompt = Prompt(stable: stable, perTurn: perTurn)
+        let prompt = Prompt(stable: stable + "\n\nRespond in Ukrainian unless the user requests another language. Preserve all tool names, JSON fields and action identifiers exactly as specified.", perTurn: perTurn)
 
         guard let output = await generate(prompt, history, command) else {
             return .answer("Sorry, I couldn't process that — please try again.")
@@ -184,7 +184,7 @@ enum LocalAgent {
                 // excerpts change per query anyway, so it all goes in the per-turn half.
                 let answerPrompt = Prompt(
                     stable: "You are a voice assistant for smart glasses. Answer briefly "
-                        + "(1-3 short sentences) since your reply is spoken aloud.",
+                        + "(1-3 short sentences) since your reply is spoken aloud. Answer in Ukrainian.",
                     perTurn: docContext
                 )
                 if let answer = await generate(answerPrompt, history, command) {

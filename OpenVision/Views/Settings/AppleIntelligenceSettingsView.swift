@@ -14,26 +14,26 @@ struct AppleIntelligenceSettingsView: View {
                 HStack {
                     Image(systemName: status == nil ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
                         .foregroundStyle(status == nil ? .green : .orange)
-                    Text(status == nil ? "Ready" : "Unavailable")
+                    Text(status == nil ? "Готово" : "Недоступно")
                         .foregroundStyle(status == nil ? .green : .orange)
                 }
                 if let status {
                     Text(status).font(.caption).foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Status")
+                Text("Стан")
             } footer: {
-                Text("Apple's on-device model — private, offline, no download and no API cost. Requires iOS 26+ on an Apple-Intelligence device (iPhone 15 Pro and newer).")
+                Text("Локальна модель Apple — приватна, працює офлайн, без завантаження та витрат на API. Потрібен iOS 26+ і пристрій з Apple Intelligence (iPhone 15 Pro або новіший).")
             }
 
             Section {
-                Label("Private & on-device — nothing leaves your phone", systemImage: "lock.fill")
-                Label("No multi-GB download — managed by iOS", systemImage: "internaldrive")
-                Label("Text only — camera commands use a cloud backend", systemImage: "text.bubble")
+                Label("Приватно й локально — дані не залишають телефон", systemImage: "lock.fill")
+                Label("Без завантаження кількох ГБ — керується iOS", systemImage: "internaldrive")
+                Label("Лише текст — запити до камери використовують хмарну модель", systemImage: "text.bubble")
             } header: {
-                Text("About")
+                Text("Про застосунок")
             } footer: {
-                Text("Supports the same hands-free commands as Local Gemma: face recognition and web search, routed on-device.")
+                Text("Підтримує ті самі голосові команди, що й локальна Gemma: розпізнавання облич та пошук в інтернеті з локальною маршрутизацією.")
             }
         }
         .navigationTitle("Apple Intelligence")

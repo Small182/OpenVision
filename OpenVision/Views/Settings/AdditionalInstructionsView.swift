@@ -26,25 +26,25 @@ struct AdditionalInstructionsView: View {
             // Character count
             HStack {
                 Spacer()
-                Text("\(instructions.count) characters")
+                Text("Символів: \(instructions.count)")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .padding()
             }
             .background(Color(.systemGroupedBackground))
         }
-        .navigationTitle("Custom Instructions")
+        .navigationTitle("Власні інструкції")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                Button("Зберегти") {
                     saveInstructions()
                     dismiss()
                 }
             }
 
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") {
+                Button("Скасувати") {
                     dismiss()
                 }
             }
@@ -56,7 +56,7 @@ struct AdditionalInstructionsView: View {
             VStack(spacing: 12) {
                 Divider()
 
-                Text("These instructions will be added to the AI assistant's system prompt. Use this to customize behavior, provide context about yourself, or set preferences.")
+                Text("Ці інструкції буде додано до системного запиту ШІ. Тут можна налаштувати поведінку помічника, додати інформацію про себе та вказати уподобання.")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

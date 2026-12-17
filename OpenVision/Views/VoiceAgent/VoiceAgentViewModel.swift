@@ -98,13 +98,13 @@ final class VoiceAgentViewModel: ObservableObject {
 
         var displayText: String {
             switch self {
-            case .idle: return "Tap to start"
-            case .connecting: return "Connecting..."
-            case .listening: return "Listening..."
-            case .thinking: return "Thinking..."
-            case .speaking: return "Speaking..."
-            case .toolRunning: return "Running tool..."
-            case .liveVideo: return "Live Video"
+            case .idle: return "Натисни, щоб почати"
+            case .connecting: return "Підключення…"
+            case .listening: return "Слухаю…"
+            case .thinking: return "Міркую…"
+            case .speaking: return "Говорю…"
+            case .toolRunning: return "Виконую дію…"
+            case .liveVideo: return "Відео наживо"
             }
         }
 
@@ -277,12 +277,12 @@ final class VoiceAgentViewModel: ObservableObject {
     func startSession() {
         // Meeting notes own the mic and the audio route until they stop.
         guard !meetingNotes.isActive else {
-            errorMessage = "Meeting notes are running. Stop them first."
+            errorMessage = "Триває запис зустрічі. Спочатку зупини його."
             return
         }
         // Check configuration
         guard settingsManager.settings.isCurrentBackendConfigured else {
-            errorMessage = "Please configure \(settingsManager.settings.aiBackend.displayName) in Settings"
+            errorMessage = "Налаштуй \(settingsManager.settings.aiBackend.displayName) у налаштуваннях"
             return
         }
 
@@ -355,11 +355,11 @@ final class VoiceAgentViewModel: ObservableObject {
                     // Put in listening mode (not waiting for wake word)
                     voiceCommandService.enterConversationMode()
                 } else {
-                    errorMessage = "Speech recognition not authorized"
+                    errorMessage = "Немає дозволу на розпізнавання мовлення"
                 }
 
             } catch {
-                errorMessage = "Failed to connect: \(error.localizedDescription)"
+                errorMessage = "Не вдалося підключитися: \(error.localizedDescription)"
                 isSessionActive = false
                 agentState = .idle
             }
@@ -548,7 +548,7 @@ final class VoiceAgentViewModel: ObservableObject {
             startWakeWordListening()
         } else {
             print("[VoiceAgent] Speech recognition not authorized")
-            errorMessage = "Speech recognition not authorized. Please enable in Settings."
+            errorMessage = "Немає дозволу на розпізнавання мовлення. Увімкни його в налаштуваннях."
         }
     }
 
@@ -922,11 +922,11 @@ final class VoiceAgentViewModel: ObservableObject {
         // Matched on WORDS, not substrings: `.contains("stop")` treated "what's on the desktop"
         // as a stop command and killed the session mid-question.
         let commandWords = Set(lowerCommand.split(whereSeparator: { !$0.isLetter }).map(String.init))
-        let stopSingleWords: Set<String> = ["stop", "quiet", "silence", "enough"]
-        let stopPhrases = ["be quiet", "shut up", "ok stop", "okay stop", "stop talking", "stop it"]
+        let stopSingleWords: Set<String> = ["stop", "quiet", "silence", "enough", "стоп", "досить", "замовкни", "зупинись"]
+        let stopPhrases = ["be quiet", "shut up", "ok stop", "okay stop", "stop talking", "stop it", "не говори", "припини говорити"]
         let isStopCommand = (!commandWords.isDisjoint(with: stopSingleWords)
                              || stopPhrases.contains { lowerCommand.contains($0) })
-                             && !lowerCommand.contains("video") && !lowerCommand.contains("stream")
+                             && !lowerCommand.contains("video") && !lowerCommand.contains("stream") && !lowerCommand.contains("відео") && !lowerCommand.contains("трансляц")
 
         if isStopCommand {
             // In live video mode, "stop" means SHUT UP, not "tear down my camera session" —
@@ -950,14 +950,14 @@ final class VoiceAgentViewModel: ObservableObject {
 
         // Check for live video mode commands
         let startLiveKeywords = ["start video stream", "start live video", "start video", "start streaming",
-                                 "enable video", "live mode", "go live", "video mode"]
+                                 "enable video", "live mode", "go live", "video mode", "запусти відео", "увімкни відео", "почни відео", "запусти трансляцію", "увімкни трансляцію", "режим відео"]
 
         let isStartLiveCommand = startLiveKeywords.contains { lowerCommand.contains($0) }
         // Fuzzy stop match: any "video"/"stream" phrase with a stop-like word. Tolerates Apple STT
         // dropping the leading 's' ("stop video" → "top video"), which previously sailed past the
         // exact-keyword list and got sent to the model as a question instead of ending the mode.
-        let mentionsVideo = lowerCommand.contains("video") || lowerCommand.contains("stream")
-        let stopWords = ["stop", "top ", "end ", "exit", "disable", "close", "quit", "turn off"]
+        let mentionsVideo = lowerCommand.contains("video") || lowerCommand.contains("stream") || lowerCommand.contains("відео") || lowerCommand.contains("трансляц")
+        let stopWords = ["stop", "top ", "end ", "exit", "disable", "close", "quit", "turn off", "стоп", "зупини", "вимкни", "припини", "заверши", "закрий"]
         let isStopLiveCommand = mentionsVideo && stopWords.contains { lowerCommand.contains($0) }
 
         // Handle live video mode commands
@@ -980,7 +980,7 @@ final class VoiceAgentViewModel: ObservableObject {
             if visionPhrases.contains(where: { lowerCommand.contains($0) }),
                !lowerCommand.contains("photo") && !lowerCommand.contains("picture") {
                 NSLog("[OV] vision question outside live mode — guiding instead of imageless model call")
-                speakResponse("I can't see anything right now. Say 'take a photo' for a quick look, or 'start live video' and I'll watch continuously.")
+                speakResponse("Зараз я нічого не бачу. Скажи «зроби фото» або «увімкни відео», щоб я бачила постійно.")
                 return
             }
         }
@@ -1039,7 +1039,7 @@ final class VoiceAgentViewModel: ObservableObject {
                             "capture a photo", "capture photo", "snap a photo", "snap a picture",
                             "what do you see", "what are you looking at", "look at this",
                             "what's in front of me", "describe what you see", "what is this",
-                            "what am i looking at", "can you see"]
+                            "what am i looking at", "can you see", "зроби фото", "зроби знімок", "сфотографуй", "що ти бачиш", "що я бачу", "що переді мною", "що це", "що за предмет", "опиши що бачиш", "опиши зображення", "прочитай напис", "прочитай текст", "подивись на це"]
 
         let isPhotoCommand = photoKeywords.contains { lowerCommand.contains($0) }
 
@@ -1066,7 +1066,7 @@ final class VoiceAgentViewModel: ObservableObject {
                 agentState = isSessionActive ? .listening : .idle
             }
         } catch {
-            errorMessage = "Failed to send command: \(error.localizedDescription)"
+            errorMessage = "Не вдалося надіслати команду: \(error.localizedDescription)"
             agentState = isSessionActive ? .listening : .idle
         }
     }
@@ -1110,7 +1110,7 @@ final class VoiceAgentViewModel: ObservableObject {
             do {
                 try await activeLiveService.reconnect()
             } catch {
-                errorMessage = "Couldn't reconnect the live session: \(error.localizedDescription)"
+                errorMessage = "Не вдалося відновити сесію наживо: \(error.localizedDescription)"
                 await stopLiveVideoMode()
                 aiTranscript = "Starting fresh. Live video has stopped because the connection could not be restored."
                 return
@@ -1119,20 +1119,20 @@ final class VoiceAgentViewModel: ObservableObject {
             do {
                 try await geminiLive.reconnect()
             } catch {
-                errorMessage = "Couldn't reconnect the Gemini session: \(error.localizedDescription)"
+                errorMessage = "Не вдалося відновити сесію Gemini: \(error.localizedDescription)"
                 if isLiveVideoMode {
-                    aiTranscript = "Starting fresh. I couldn't reconnect to Gemini."
+                    aiTranscript = "Починаю нову розмову. Не вдалося відновити зʼєднання з Gemini."
                 } else {
-                    speakNotice("Starting fresh. I couldn't reconnect to Gemini.")
+                    speakNotice("Починаю нову розмову. Не вдалося відновити зʼєднання з Gemini.")
                 }
                 return
             }
         }
 
         if isLiveVideoMode {
-            aiTranscript = "Starting fresh."
+            aiTranscript = "Починаю нову розмову."
         } else {
-            speakNotice("Starting fresh.")
+            speakNotice("Починаю нову розмову.")
         }
     }
 
@@ -1189,7 +1189,7 @@ final class VoiceAgentViewModel: ObservableObject {
         do {
             try await service.connect()
         } catch {
-            errorMessage = "Failed to connect to \(label): \(error.localizedDescription)"
+            errorMessage = "Не вдалося підключитися до \(label): \(error.localizedDescription)"
             activeLiveService = nil
             // Cleanup: stop streaming and restart voice commands
             if glassesManager.isStreaming {
@@ -1223,7 +1223,7 @@ final class VoiceAgentViewModel: ObservableObject {
         do {
             try audioCapture.startCapture()
         } catch {
-            errorMessage = "Failed to start audio capture: \(error.localizedDescription)"
+            errorMessage = "Не вдалося почати запис звуку: \(error.localizedDescription)"
             await service.disconnect()
             activeLiveService = nil
             voiceCommandService.enterConversationMode()
@@ -1320,7 +1320,7 @@ final class VoiceAgentViewModel: ObservableObject {
         // describing, it doesn't simply stop". Silence everything, stay in live mode ("stop
         // video" remains the phrase that exits).
         let stopWords: Set<String> = ["stop", "stop it", "stop talking", "be quiet", "quiet",
-                                      "shut up", "enough", "cancel", "silence"]
+                                      "shut up", "enough", "cancel", "silence", "стоп", "досить", "замовкни", "зупинись", "не говори", "припини говорити"]
         if stopWords.contains(lower.trimmingCharacters(in: .whitespacesAndNewlines)) {
             NSLog("[OV] live: bare stop — silencing, staying in live mode")
             MetricsCollector.shared.markInterrupted()
@@ -1381,7 +1381,7 @@ final class VoiceAgentViewModel: ObservableObject {
             // Counted so a flaky glasses stream is visible in the events panel; the spoken
             // apology still counts as a delivered reply (success = delivered, not correct).
             MetricsCollector.shared.count("live_frame_unavailable")
-            speakResponse("I couldn't get a clear view just now — hold still a second and ask again.")
+            speakResponse("Не вдалося отримати чіткий кадр. Зачекай секунду нерухомо й запитай ще раз.")
             agentState = .liveVideo
             return
         }
@@ -1424,7 +1424,7 @@ final class VoiceAgentViewModel: ObservableObject {
                                                            includeHistory: sameSceneAsLastExchange)
         } catch {
             print("[VoiceAgent] Local live video inference failed: \(error)")
-            speakResponse("Sorry, that didn't work. \(error.localizedDescription)")
+            speakResponse("Вибач, не вдалося. \(error.localizedDescription)")
         }
         if isLiveVideoMode { agentState = .liveVideo }
     }
@@ -1731,7 +1731,7 @@ final class VoiceAgentViewModel: ObservableObject {
                 let lowerText = text.lowercased()
                 let stopKeywords = ["stop video", "stop streaming", "stop live", "end video",
                                    "exit video", "disable video", "stop the video", "end live",
-                                   "स्टॉप", "वीडियो बंद", "बंद करो", "रुको"]
+                                   "स्टॉप", "वीडियो बंद", "बंद करो", "रुको", "зупини відео", "вимкни відео", "стоп відео", "зупини трансляцію", "припини трансляцію", "заверши відео"]
                 if self.isLiveVideoMode && stopKeywords.contains(where: { lowerText.contains($0) }) {
                     print("[VoiceAgent] Stop command detected in transcription: \(text)")
                     await self.stopLiveVideoMode()
@@ -1792,24 +1792,24 @@ final class VoiceAgentViewModel: ObservableObject {
         let triggers = [
             "take a picture of this", "take a photo of this", "take a picture", "take a photo",
             "take photo", "take picture", "capture a photo", "capture photo", "snap a photo",
-            "snap a picture", "go ahead and take"
+            "snap a picture", "go ahead and take", "зроби фото", "зроби знімок", "сфотографуй"
         ]
         for t in triggers { s = s.replacingOccurrences(of: t, with: " ") }
         s = s.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
         // Trim leftover connective prefixes left after removing the trigger ("...and tell me…").
-        for prefix in ["and ", "of this ", "of ", "please "] {
+        for prefix in ["and ", "of this ", "of ", "please ", "і ", "та ", "будь ласка "] {
             while s.hasPrefix(prefix) { s = String(s.dropFirst(prefix.count)) }
         }
         s = s.trimmingCharacters(in: CharacterSet(charactersIn: " ,.?!"))
         // Hermes is a full agent: the coaching below is for small vision models and would just
         // show up in the user's Hermes chat, so send the user's own question.
         if settingsManager.settings.aiBackend == .hermes {
-            return s.count < 3 ? "What is this?" : s.prefix(1).uppercased() + s.dropFirst()
+            return s.count < 3 ? "Що це?" : s.prefix(1).uppercased() + s.dropFirst()
         }
         if s.count < 3 {
-            return "What is the main object in this image? Name it specifically and describe its key visible details in 2–3 sentences."
+            return "Що головне на цьому зображенні? Назви обʼєкт і опиши його видимі деталі українською у 2–3 реченнях."
         }
-        return "Look closely at the image and answer specifically and concretely: \(s)"
+        return "Уважно розглянь зображення й дай конкретну відповідь українською: \(s)"
     }
 
     // MARK: - POV Recording
@@ -1827,7 +1827,7 @@ final class VoiceAgentViewModel: ObservableObject {
 
     private func startRecording() async {
         guard glassesManager.isRegistered else {
-            errorMessage = "Connect your glasses first to record."
+            errorMessage = "Спочатку підключи окуляри для запису."
             return
         }
         // Recording needs a live frame stream; start it if the user isn't already in live video.
@@ -1835,7 +1835,7 @@ final class VoiceAgentViewModel: ObservableObject {
             await glassesManager.startStreaming()
         }
         guard glassesManager.isStreaming else {
-            errorMessage = "Couldn't start the glasses camera to record."
+            errorMessage = "Не вдалося запустити камеру окулярів для запису."
             return
         }
 
@@ -1857,7 +1857,7 @@ final class VoiceAgentViewModel: ObservableObject {
             isRecording = true
         } catch {
             glassesManager.onVideoSampleBuffer = nil
-            errorMessage = "Recording failed to start: \(error.localizedDescription)"
+            errorMessage = "Не вдалося почати запис: \(error.localizedDescription)"
         }
     }
 
@@ -1882,14 +1882,14 @@ final class VoiceAgentViewModel: ObservableObject {
         meetingNotes.onToggleRequested = { [weak self] in self?.toggleMeetingNotes() }
         meetingNotes.onPreparing = { [weak self] _ in
             // The mic isn't on yet during a download, so speaking can't end up in the transcript.
-            self?.speakNotice("One moment. I'm downloading the speech model for this language first. That only happens once.")
+            self?.speakNotice("Хвилинку, завантажую модель мовлення для цієї мови. Це потрібно лише один раз.")
         }
         meetingNotes.onStopRequested = { [weak self] in
             Task { await self?.stopMeetingNotes() }
         }
         meetingNotes.onFailure = { [weak self] reason in
             Task {
-                self?.errorMessage = "Meeting notes stopped: \(reason) What was transcribed is saved."
+                self?.errorMessage = "Запис зустрічі зупинено: \(reason) Розпізнаний текст збережено."
                 await self?.stopMeetingNotes()
             }
         }
@@ -1912,7 +1912,7 @@ final class VoiceAgentViewModel: ObservableObject {
         isStartingMeeting = true
         defer { isStartingMeeting = false }
         guard !isLiveVideoMode else {
-            speakNotice("Stop live video first, then I can take notes.")
+            speakNotice("Спершу зупини відео, тоді я зможу записувати нотатки.")
             return
         }
         // The meeting gets the mic: end the assistant session and keep the wake-word listener off
@@ -1922,7 +1922,7 @@ final class VoiceAgentViewModel: ObservableObject {
         if isSessionActive { stopSession() }
 
         // Say it before listening starts, or the phone mic would transcribe our own voice.
-        speakNotice("Taking notes. Say \"stop taking notes\" when you're done.")
+        speakNotice("Записую нотатки. Скажи «зупини запис зустрічі», коли завершиш.")
         await waitForSpeechToFinish(timeout: 8)
 
         applyMeetingAudioRoute()
@@ -1935,7 +1935,7 @@ final class VoiceAgentViewModel: ObservableObject {
             voiceCommandService.resume()
             startWakeWordListening()
             errorMessage = error.localizedDescription
-            speakNotice("I couldn't start taking notes.")
+            speakNotice("Не вдалося почати запис нотаток.")
         }
     }
 
@@ -1952,27 +1952,27 @@ final class VoiceAgentViewModel: ObservableObject {
         case .saved(let m):
             meeting = m
         case .savedInMemoryOnly(let m):
-            speakNotice("Careful: I couldn't save this meeting to the phone's storage. It's in the Meetings tab until you close the app, so share it from there to keep it.")
+            speakNotice("Увага: не вдалося зберегти зустріч у памʼяті телефона. Вона доступна у вкладці «Зустрічі» до закриття застосунку — поділися нею, щоб зберегти.")
             // A new notice would cut this one off (the Apple and cloud voices stop on a new
             // speak), so let the warning finish first.
             await waitForSpeechToFinish(timeout: 20)
             guard generation == meetingGeneration else { return }   // a new meeting started meanwhile
             meeting = m
         case .nothingTranscribed:
-            speakNotice("I didn't catch anything, so there's nothing to save.")
+            speakNotice("Не вдалося розпізнати мовлення, немає чого зберігати.")
             return
         case .cancelledDuringSetup:
-            speakNotice("Stopped. I hadn't started listening yet. The speech model keeps downloading, so next time will start straight away.")
+            speakNotice("Зупинено. Запис ще не почався. Модель мовлення завантажується, наступного разу запис почнеться одразу.")
             return
         case .alreadyStopping:
             return
         }
         if meetingNotes.summaryMustWaitForApp {
             await meetingNotes.summarize(id: meeting.id)   // marks it to be written when the app opens
-            speakNotice("Got it. I've saved the transcript, and I'll write up the notes when you next open the app.")
+            speakNotice("Транскрипцію збережено. Підсумок буде створено, коли ти знову відкриєш застосунок.")
             return
         }
-        speakNotice("Got it. Writing up the notes.")
+        speakNotice("Добре, створюю підсумок зустрічі.")
         let updated = await meetingNotes.summarize(id: meeting.id)
         await waitForSpeechToFinish(timeout: 6)
         // A new meeting started while this summary was written: the notes are saved, but don't
@@ -1982,7 +1982,7 @@ final class VoiceAgentViewModel: ObservableObject {
             speakNotice(MeetingNotesLogic.spokenRecap(summary))
         } else {
             let why = updated?.summaryError.map { " \($0)" } ?? ""
-            speakNotice("I saved the transcript, but couldn't write the summary.\(why) You can try again from the Meetings tab.")
+            speakNotice("Транскрипцію збережено, але не вдалося створити підсумок.\(why) Спробуй ще раз у вкладці «Зустрічі».")
         }
     }
 
@@ -2047,7 +2047,7 @@ final class VoiceAgentViewModel: ObservableObject {
                 return
             }
             agentState = isSessionActive ? .listening : .idle
-            speakResponse("This on-device model is text only. For camera questions, select SmolVLM2 as your local model, or switch to Gemini or OpenClaw in Settings.")
+            speakResponse("Ця локальна модель підтримує лише текст. Для запитів про зображення обери SmolVLM2 або перемкнись на Gemini чи OpenClaw у налаштуваннях.")
             return
         }
         // Route the command. With Apple TTS, stream the answer: speak sentences as they generate.
@@ -2131,7 +2131,7 @@ final class VoiceAgentViewModel: ObservableObject {
             agentState = .thinking
             guard let image = await currentGlassesImage() else {
                 guard generation == conversationGeneration else { return }
-                speakResponse("I couldn't get a picture from the glasses. Make sure they're connected.")
+                speakResponse("Не вдалося отримати фото з окулярів. Перевір зʼєднання.")
                 return
             }
             guard generation == conversationGeneration else { return }
@@ -2141,12 +2141,12 @@ final class VoiceAgentViewModel: ObservableObject {
         case "remember":
             agentState = .thinking
             guard !intent.name.isEmpty else {
-                speakResponse("Sure — what's their name?")
+                speakResponse("Добре, як звати цю людину?")
                 return
             }
             guard let image = await currentGlassesImage() else {
                 guard generation == conversationGeneration else { return }
-                speakResponse("I couldn't get a picture from the glasses. Make sure they're connected.")
+                speakResponse("Не вдалося отримати фото з окулярів. Перевір зʼєднання.")
                 return
             }
             guard generation == conversationGeneration else { return }
@@ -2242,12 +2242,12 @@ final class VoiceAgentViewModel: ObservableObject {
                 NSLog("[OV] No image available — capture returned nil; NOT sending to model")
                 // Don't send a degraded text-only prompt to the model — that's what makes it
                 // reply "please provide an image". Tell the user directly and stop.
-                errorMessage = "Couldn't capture a photo (streaming: \(glassesManager.isStreaming ? "on" : "off"), registered: \(glassesManager.isRegistered ? "yes" : "no")). Try again."
-                speakResponse("I couldn't get a photo from the glasses. Please try again.")
+                errorMessage = "Не вдалося зробити фото (відеопотік: \(glassesManager.isStreaming ? "увімкнено" : "вимкнено"), реєстрація: \(glassesManager.isRegistered ? "так" : "ні")). Спробуй ще раз."
+                speakResponse("Не вдалося отримати фото з окулярів. Спробуй ще раз.")
             }
         } catch {
             print("[VoiceAgent] Failed to send: \(error)")
-            errorMessage = "Failed to send: \(error.localizedDescription)"
+            errorMessage = "Не вдалося надіслати: \(error.localizedDescription)"
             agentState = isSessionActive ? .listening : .idle
 
             // Stop streaming on error if we started it for this photo
@@ -2600,7 +2600,7 @@ final class VoiceAgentViewModel: ObservableObject {
                 completion("Failed to capture photo.")
             }
         } else {
-            completion("Camera is not available. Please connect glasses and start streaming first, or say 'start video stream' for live mode.")
+            completion("Камера недоступна. Підключи окуляри й запусти трансляцію або скажи «увімкни відео».")
         }
     }
 }

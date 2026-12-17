@@ -95,43 +95,43 @@
 
     <!-- Microphone for voice input -->
     <key>NSMicrophoneUsageDescription</key>
-    <string>OpenVision needs microphone access to hear your voice commands and have conversations with the AI assistant.</string>
+    <string>OpenVision потребує доступу до мікрофона для голосових команд і розмов із ШІ.</string>
 
     <!-- Camera for photo capture -->
     <key>NSCameraUsageDescription</key>
-    <string>OpenVision uses the camera to capture photos that the AI can analyze and describe.</string>
+    <string>OpenVision використовує камеру для зйомки фото, які ШІ може аналізувати й описувати.</string>
 
     <!-- Speech recognition for wake word detection -->
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>OpenVision uses speech recognition to detect your wake word ("Ok Vision") and transcribe your voice commands.</string>
+    <string>OpenVision використовує розпізнавання мовлення для фрази активації «Привіт, Рей» та голосових команд.</string>
 
     <!-- Bluetooth for glasses connection -->
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>OpenVision connects to your Meta Ray-Ban glasses via Bluetooth to access the camera and microphone.</string>
+    <string>OpenVision підключається до окулярів Ray-Ban Meta через Bluetooth для доступу до камери та мікрофона.</string>
 
     <key>NSBluetoothPeripheralUsageDescription</key>
-    <string>OpenVision connects to your Meta Ray-Ban glasses via Bluetooth.</string>
+    <string>OpenVision підключається до окулярів Ray-Ban Meta через Bluetooth.</string>
 
     <!-- Photo Library for saving captured images -->
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>OpenVision can save captured photos to your photo library.</string>
+    <string>OpenVision може зберігати знімки у фототеці.</string>
 
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>OpenVision can access your photo library to share images with the AI.</string>
+    <string>OpenVision може отримувати доступ до фототеки для передавання зображень ШІ.</string>
 
     <!-- Location (if needed for context) -->
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>OpenVision can use your location to provide location-aware responses.</string>
+    <string>OpenVision може використовувати місцезнаходження для відповідей із урахуванням розташування.</string>
 
     <!-- Productivity tools -->
     <key>NSCalendarsUsageDescription</key>
-    <string>OpenVision reads and adds calendar events when you ask by voice.</string>
+    <string>OpenVision читає й додає події календаря за голосовою командою.</string>
     <key>NSCalendarsFullAccessUsageDescription</key>
-    <string>OpenVision reads and adds calendar events when you ask by voice.</string>
+    <string>OpenVision читає й додає події календаря за голосовою командою.</string>
     <key>NSRemindersUsageDescription</key>
-    <string>OpenVision creates reminders when you ask by voice.</string>
+    <string>OpenVision створює нагадування за голосовою командою.</string>
     <key>NSRemindersFullAccessUsageDescription</key>
-    <string>OpenVision creates reminders when you ask by voice.</string>
+    <string>OpenVision створює нагадування за голосовою командою.</string>
 
     <!-- App Transport Security (allow WebSocket connections) -->
     <key>NSAppTransportSecurity</key>

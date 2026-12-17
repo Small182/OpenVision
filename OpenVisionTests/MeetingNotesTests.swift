@@ -7,6 +7,15 @@ import XCTest
 
 final class MeetingNotesTests: XCTestCase {
 
+    func testUkrainianCommands() {
+        XCTAssertTrue(MeetingNotesLogic.isStartCommand("Привіт, Рей, почни запис зустрічі"))
+        XCTAssertTrue(MeetingNotesLogic.isStartCommand("Запиши зустріч, будь ласка"))
+        XCTAssertFalse(MeetingNotesLogic.isStartCommand("Не почни запис зустрічі"))
+        XCTAssertTrue(MeetingNotesLogic.isNewConversationCommand("Привіт, Рей, нова розмова"))
+        XCTAssertEqual(MeetingNotesLogic.textBeforeStopCommand("Обговорили план. Привіт, Рей, зупини запис зустрічі"), "Обговорили план")
+        XCTAssertEqual(MeetingNotesLogic.stopHint(localeID: "uk_UA"), "«зупини запис зустрічі»")
+    }
+
     // MARK: - Start phrases
 
     func testStartPhrases() {

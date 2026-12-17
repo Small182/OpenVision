@@ -84,7 +84,7 @@ final class VoiceCommandService: ObservableObject {
 
     // MARK: - Speech Recognition
 
-    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "uk-UA"))
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
 
@@ -223,6 +223,10 @@ final class VoiceCommandService: ObservableObject {
             return
         }
 
+        guard let speechRecognizer = speechRecognizer, speechRecognizer.isAvailable else {
+            throw VoiceCommandError.recognizerUnavailable
+        }
+
         // Setup audio engine
         audioEngine = AVAudioEngine()
 
@@ -290,7 +294,7 @@ final class VoiceCommandService: ObservableObject {
         // Start recognition task after audio engine is running
         recognitionGeneration += 1
         let generation = recognitionGeneration
-        recognitionTask = speechRecognizer?.recognitionTask(with: recognitionRequest) { [weak self] result, error in
+        recognitionTask = speechRecognizer.recognitionTask(with: recognitionRequest) { [weak self] result, error in
             Task { @MainActor in
                 guard let self, generation == self.recognitionGeneration else { return }  // zombie task
                 self.handleRecognitionResult(result: result, error: error)
@@ -310,7 +314,7 @@ final class VoiceCommandService: ObservableObject {
     private func configureRecognitionRequest(_ request: SFSpeechAudioBufferRecognitionRequest) {
         request.shouldReportPartialResults = true
         request.taskHint = .search
-        var phrases = ["Ok Vision", "Okay Vision", "Hey Vision", "Vision"]
+        var phrases = ["Привіт, Рей", "Привіт Рей", "Окей Віжн", "Ok Vision", "Okay Vision", "Hey Vision", "Vision"]
         if !wakeWord.isEmpty { phrases.insert(wakeWord, at: 0) }
         request.contextualStrings = phrases
     }
@@ -558,7 +562,7 @@ final class VoiceCommandService: ObservableObject {
         case .listening, .conversationMode:
             // Strip wake word from transcription (like xmeta does)
             var command = transcription
-            for ww in [wakeWord.lowercased(), "ok vision", "okay vision", "hey vision", "hi vision"] {
+            for ww in [wakeWord.lowercased(), "привіт рей", "привіт, рей", "окей віжн", "окей візіон", "ok vision", "okay vision", "hey vision", "hi vision"] {
                 if let range = command.lowercased().range(of: ww) {
                     command = String(command[range.upperBound...]).trimmingCharacters(in: .whitespaces)
                     break
@@ -654,8 +658,8 @@ final class VoiceCommandService: ObservableObject {
     private func isStopPhrase(_ text: String) -> Bool {
         guard detectWakeWord(in: text, bypassCooldown: true) else { return false }
         let lower = text.lowercased()
-        if lower.contains("video") || lower.contains("stream") { return false }
-        let stopWords = ["stop", "be quiet", "shut up", "silence", "quiet", "enough", "cancel"]
+        if lower.contains("video") || lower.contains("stream") || lower.contains("відео") || lower.contains("трансляц") { return false }
+        let stopWords = ["stop", "be quiet", "shut up", "silence", "quiet", "enough", "cancel", "стоп", "тихо", "замовкни", "досить", "зупинись", "не говори"]
         return stopWords.contains { lower.contains($0) }
     }
 
@@ -667,6 +671,7 @@ final class VoiceCommandService: ObservableObject {
         let lower = text.lowercased()
         let variations = [
             wakeWord.lowercased(),
+            "привіт рей", "привіт, рей", "окей віжн", "окей візіон",
             "ok vision", "okay vision", "o.k. vision", "o k vision",
             "hey vision", "hi vision",
             "a vision", "heavy vision", "have vision", "obey vision", "oak vision"
@@ -691,6 +696,7 @@ final class VoiceCommandService: ObservableObject {
         // Check for exact match or common variations/misrecognitions
         let variations = [
             wakeWordLower,
+            "привіт рей", "привіт, рей", "окей віжн", "окей візіон",
             // OK Vision variants (most reliable)
             "ok vision",
             "okay vision",
@@ -721,6 +727,7 @@ final class VoiceCommandService: ObservableObject {
 
         let variations = [
             wakeWordLower,
+            "привіт рей", "привіт, рей", "окей віжн", "окей візіон",
             "ok vision", "okay vision", "o.k. vision", "o k vision",
             "hey vision", "hi vision",
             "a vision", "heavy vision", "have vision", "obey vision", "oak vision"
@@ -768,7 +775,7 @@ final class VoiceCommandService: ObservableObject {
         var command = text
         let wakeWordLower = wakeWord.lowercased()
 
-        for prefix in [wakeWordLower, "hey vision", "ok vision", "okay vision"] {
+        for prefix in [wakeWordLower, "привіт рей", "привіт, рей", "окей віжн", "окей візіон", "hey vision", "ok vision", "okay vision"] {
             if command.lowercased().hasPrefix(prefix) {
                 command = String(command.dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces)
                 break
@@ -893,12 +900,14 @@ enum VoiceCommandError: LocalizedError {
     case notAuthorized
     case audioEngineUnavailable
     case requestCreationFailed
+    case recognizerUnavailable
 
     var errorDescription: String? {
         switch self {
-        case .notAuthorized: return "Speech recognition not authorized"
-        case .audioEngineUnavailable: return "Audio engine unavailable"
-        case .requestCreationFailed: return "Failed to create speech recognition request"
+        case .notAuthorized: return "Немає дозволу на розпізнавання мовлення"
+        case .audioEngineUnavailable: return "Аудіосистема недоступна"
+        case .requestCreationFailed: return "Не вдалося розпочати розпізнавання мовлення"
+        case .recognizerUnavailable: return "Розпізнавання українського мовлення недоступне. Перевір підключення до інтернету та налаштування диктування iOS."
         }
     }
 }

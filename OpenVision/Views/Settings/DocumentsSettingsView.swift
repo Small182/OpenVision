@@ -17,7 +17,7 @@ struct DocumentsSettingsView: View {
         Form {
             Section {
                 if documents.isEmpty && !importing {
-                    Text("No documents yet. Import a manual, recipe, or guide — then ask about it by voice: “what does my router manual say about error 5?”")
+                    Text("Документів ще немає. Імпортуй інструкцію, рецепт або посібник і запитуй голосом: «Що в інструкції роутера сказано про помилку 5?»")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -27,12 +27,12 @@ struct DocumentsSettingsView: View {
                             .foregroundColor(.accentColor)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(doc.title).lineLimit(1)
-                            Text("\(doc.chunks.count) sections · \(doc.addedAt.formatted(date: .abbreviated, time: .omitted))")
+                            Text("Розділів: \(doc.chunks.count) · \(doc.addedAt.formatted(date: .abbreviated, time: .omitted))")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
                         Spacer()
-                        // Focus toggle — the visual twin of "Vision, open my <doc>". Filled book =
+                        // Focus toggle — the visual twin of "Рей, відкрий мій документ <doc>". Filled book =
                         // this document is open and checked first for every question.
                         Button {
                             if focus.activeDocument?.id == doc.id {
@@ -54,27 +54,27 @@ struct DocumentsSettingsView: View {
                 if importing {
                     HStack(spacing: 8) {
                         ProgressView()
-                        Text("Importing — extracting and indexing…")
+                        Text("Імпорт — зчитування й індексування…")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Imported Documents")
+                Text("Імпортовані документи")
             } footer: {
-                Text("Documents are indexed entirely on-device and never uploaded. Any backend can search them via the search_docs tool.")
+                Text("Документи індексуються на пристрої та не завантажуються на сервер. Будь-яка модель може шукати в них через інструмент search_docs.")
             }
 
             Section {
                 Button {
                     showImporter = true
                 } label: {
-                    Label("Import PDF or Text File", systemImage: "plus.circle.fill")
+                    Label("Імпортувати PDF або текстовий файл", systemImage: "plus.circle.fill")
                 }
                 .disabled(importing)
             }
         }
-        .navigationTitle("My Documents")
+        .navigationTitle("Мої документи")
         .onAppear(perform: reload)
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: [.pdf, .plainText, .text],
@@ -82,9 +82,9 @@ struct DocumentsSettingsView: View {
             guard case .success(let urls) = result, let url = urls.first else { return }
             importFile(url)
         }
-        .alert("Import failed", isPresented: .init(get: { errorMessage != nil },
+        .alert("Помилка імпорту", isPresented: .init(get: { errorMessage != nil },
                                                    set: { if !$0 { errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
+            Button("ОК", role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
         }

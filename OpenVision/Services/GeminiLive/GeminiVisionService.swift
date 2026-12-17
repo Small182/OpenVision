@@ -185,6 +185,7 @@ final class GeminiVisionService: ObservableObject {
                         You are a vision sensor for a smart glasses assistant. Your ONLY job is to describe what you see in the video feed.
 
                         When asked to describe the scene:
+                        - Describe the scene in Ukrainian, unless the user requests another language
                         - Be concise but informative (2-3 sentences max)
                         - Focus on the most relevant/interesting elements
                         - Mention people, objects, text, actions happening

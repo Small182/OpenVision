@@ -112,12 +112,13 @@ enum MeetingLanguage {
     static let mixedIndia = "mul_IN"
 
     static let options: [Option] = [
-        Option(id: automatic, name: "Phone language"),
-        Option(id: "en_IN", name: "English (India)"),
-        Option(id: "en_US", name: "English (US)"),
-        Option(id: "en_GB", name: "English (UK)"),
+        Option(id: automatic, name: "Мова телефона"),
+        Option(id: "uk_UA", name: "Українська"),
+        Option(id: "en_IN", name: "Англійська (Індія)"),
+        Option(id: "en_US", name: "Англійська (США)"),
+        Option(id: "en_GB", name: "Англійська (Велика Британія)"),
         Option(id: "hi_IN", name: "हिन्दी Hindi"),
-        Option(id: mixedIndia, name: "Hinglish / mixed Indian languages"),
+        Option(id: mixedIndia, name: "Hinglish / змішані індійські мови"),
         Option(id: "bn_IN", name: "বাংলা Bengali"),
         Option(id: "mr_IN", name: "मराठी Marathi"),
         Option(id: "gu_IN", name: "ગુજરાતી Gujarati"),
@@ -155,8 +156,8 @@ enum MeetingMicSource: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var displayName: String {
         switch self {
-        case .phone: return "Phone"
-        case .glasses: return "Glasses"
+        case .phone: return "Телефон"
+        case .glasses: return "Окуляри"
         }
     }
 }

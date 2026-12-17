@@ -15,14 +15,14 @@ struct VoiceSettingsView: View {
     private var selectedVoiceName: String {
         guard let identifier = settingsManager.settings.selectedVoiceIdentifier,
               let voice = AVSpeechSynthesisVoice(identifier: identifier) else {
-            return "System Default"
+            return "Системний голос"
         }
         return voice.name
     }
 
     // MARK: - Body
 
-    /// A "Voice" row that opens a voice list, styled like the Apple Voice row.
+    /// A "Голос" row that opens a voice list, styled like the Apple Voice row.
     private func voiceRow<Destination: View>(_ title: String, value: String,
                                              @ViewBuilder destination: @escaping () -> Destination) -> some View {
         NavigationLink(destination: destination) {
@@ -41,7 +41,7 @@ struct VoiceSettingsView: View {
             HStack {
                 Label(title, systemImage: icon)
                 Spacer()
-                Text(connected ? "Connected" : "Set Up")
+                Text(connected ? "Підключено" : "Налаштувати")
                     .font(.caption)
                     .foregroundColor(connected ? .green : .orange)
             }
@@ -54,8 +54,8 @@ struct VoiceSettingsView: View {
             Section {
                 Toggle(isOn: $settingsManager.settings.wakeWordEnabled) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Enable Wake Word")
-                        Text("Only listen after wake phrase")
+                        Text("Увімкнути фразу активації")
+                        Text("Слухати лише після фрази активації")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -63,20 +63,20 @@ struct VoiceSettingsView: View {
 
                 if settingsManager.settings.wakeWordEnabled {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Wake Phrase")
+                        Text("Фраза активації")
                             .font(.caption)
                             .foregroundColor(.secondary)
-                        TextField("Ok Vision", text: $settingsManager.settings.wakeWord)
+                        TextField("Привіт, Рей", text: $settingsManager.settings.wakeWord)
                             .autocorrectionDisabled()
                     }
                 }
             } header: {
-                Text("Wake Word")
+                Text("Активація голосом")
             } footer: {
                 if settingsManager.settings.wakeWordEnabled {
-                    Text("Say \"\(settingsManager.settings.wakeWord)\" to activate the assistant. This protects your privacy by only listening after the wake phrase.")
+                    Text("Скажи «\(settingsManager.settings.wakeWord)» для активації помічника. Він слухає лише після фрази активації, щоб захистити приватність.")
                 } else {
-                    Text("Wake word is disabled. The app will always be listening when active (Gemini Live mode behavior).")
+                    Text("Фразу активації вимкнено. Застосунок слухатиме постійно, коли активний (як у режимі Gemini Live).")
                 }
             }
 
@@ -84,50 +84,50 @@ struct VoiceSettingsView: View {
             Section {
                 Toggle(isOn: $settingsManager.settings.preferGlassesMic) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Use Glasses Mic")
-                        Text("Listen through the glasses when worn")
+                        Text("Мікрофон окулярів")
+                        Text("Слухати через окуляри, коли вони одягнені")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Microphone")
+                Text("Мікрофон")
             } footer: {
-                Text("When on, voice input uses the glasses' Bluetooth microphone for true hands-free use, and falls back to the phone mic automatically when the glasses aren't the audio device. Uses more battery. Turn off to always use the phone mic.")
+                Text("Якщо увімкнено, використовується Bluetooth-мікрофон окулярів, а за їх відсутності — мікрофон телефона. Це збільшує витрати заряду. Вимкни, щоб завжди використовувати мікрофон телефона.")
             }
 
             // Meeting Notes Section
             Section {
-                Picker("Language", selection: $settingsManager.settings.meetingLanguage) {
+                Picker("Мова", selection: $settingsManager.settings.meetingLanguage) {
                     ForEach(MeetingLanguage.options) { Text($0.name).tag($0.id) }
                 }
-                Picker("Microphone", selection: $settingsManager.settings.meetingMicSource) {
+                Picker("Мікрофон", selection: $settingsManager.settings.meetingMicSource) {
                     ForEach(MeetingMicSource.allCases) { Text($0.displayName).tag($0) }
                 }
             } header: {
-                Text("Meeting Notes")
+                Text("Нотатки зустрічей")
             } footer: {
-                Text("Say \"Ok Vision, start taking notes\" or tap the notes button on the main screen. The phone mic hears the whole room, so put the phone on the table. The glasses mic mostly hears you, and isn't used while the glasses camera is streaming. Audio and transcription stay on the phone; Hindi and the other Indian languages download a speech model the first time (iOS 26 or later). Pick Hinglish for meetings that switch between languages. The summary is written by your AI backend: Apple Intelligence and Local (MLX) keep it on the phone. Grok, Gemini and OpenAI receive the transcript text — with an OpenAI API key that's the server set as its base URL, with ChatGPT sign-in it's OpenAI (chatgpt.com) — even if that request fails and Apple Intelligence writes the notes instead. Hermes and OpenClaw never receive it: Apple Intelligence writes their summaries, and without Apple Intelligence there's no summary (the transcript is still saved). The spoken recap uses your Speech Engine, so a cloud voice (Grok, OpenAI) receives the recap text. Apple Intelligence can't write Hindi, so it writes those notes in English.")
+                Text("Скажи «Привіт, Рей, почни запис зустрічі» або натисни кнопку нотаток на головному екрані. Мікрофон телефона чує всю кімнату, а мікрофон окулярів — переважно тебе; під час трансляції камери він не використовується. Аудіо та розпізнаний текст залишаються на телефоні. Для гінді та інших індійських мов модель мовлення завантажується вперше (iOS 26+). Для змішаних мов обирай Hinglish. Підсумок створює обрана модель: Apple Intelligence та Local (MLX) роблять це локально. Grok, Gemini та OpenAI отримують текст транскрипції, навіть якщо запит завершується помилкою; у OpenAI дані надходять на задану базову адресу API або chatgpt.com для входу через підписку. Hermes і OpenClaw не отримують текст: їхні підсумки створює Apple Intelligence, а без нього зберігається лише транскрипція. Хмарний голос (Grok, OpenAI) отримує текст озвученого підсумку. Apple Intelligence формує нотатки гінді англійською.")
             }
 
             // Conversation Section
             Section {
-                Picker("Auto-End Timeout", selection: $settingsManager.settings.conversationTimeout) {
-                    Text("15 seconds").tag(TimeInterval(15))
-                    Text("30 seconds").tag(TimeInterval(30))
-                    Text("1 minute").tag(TimeInterval(60))
-                    Text("2 minutes").tag(TimeInterval(120))
-                    Text("Never").tag(TimeInterval(0))
+                Picker("Автозавершення", selection: $settingsManager.settings.conversationTimeout) {
+                    Text("15 секунд").tag(TimeInterval(15))
+                    Text("30 секунд").tag(TimeInterval(30))
+                    Text("1 хвилина").tag(TimeInterval(60))
+                    Text("2 хвилини").tag(TimeInterval(120))
+                    Text("Ніколи").tag(TimeInterval(0))
                 }
             } header: {
-                Text("Conversation")
+                Text("Розмова")
             } footer: {
-                Text("Automatically end the conversation after this period of silence.")
+                Text("Автоматично завершувати розмову після цього періоду тиші.")
             }
 
             // TTS Voice Section
             Section {
-                Picker("Speech Engine", selection: $settingsManager.settings.ttsEngine) {
+                Picker("Синтез мовлення", selection: $settingsManager.settings.ttsEngine) {
                     ForEach(TTSEngineType.allCases) { engine in
                         Text(engine.displayName).tag(engine)
                     }
@@ -139,71 +139,71 @@ struct VoiceSettingsView: View {
                         VoiceSelectionView()
                     } label: {
                         HStack {
-                            Text("Apple Voice")
+                            Text("Голос Apple")
                             Spacer()
                             Text(selectedVoiceName).foregroundColor(.secondary)
                         }
                     }
                 case .kokoro:
-                    voiceRow("Kokoro Voice", value: settingsManager.settings.kokoroVoice) {
+                    voiceRow("Голос Kokoro", value: settingsManager.settings.kokoroVoice) {
                         NeuralVoiceListView(
                             engine: .kokoro,
-                            title: "Kokoro Voice",
+                            title: "Голос Kokoro",
                             selection: $settingsManager.settings.kokoroVoice,
                             voices: KokoroTTSService.voices.map { CloudVoice(id: $0, name: $0, gender: "") },
-                            preview: { await KokoroTTSService.shared.speak(NeuralVoiceListView.sampleText, voice: $0) }
+                            preview: { await KokoroTTSService.shared.speak(NeuralVoiceListView.kokoroSampleText, voice: $0) }
                         )
                     }
                     NavigationLink {
                         KokoroSettingsView()
                     } label: {
                         HStack {
-                            Label("Kokoro Model", systemImage: "waveform")
+                            Label("Модель Kokoro", systemImage: "waveform")
                             Spacer()
-                            Text(KokoroTTSService.shared.isModelReady ? "Ready" : "Download")
+                            Text(KokoroTTSService.shared.isModelReady ? "Готово" : "Завантажити")
                                 .font(.caption)
                                 .foregroundColor(KokoroTTSService.shared.isModelReady ? .green : .orange)
                         }
                     }
                 case .grok:
-                    voiceRow("Grok Voice", value: settingsManager.settings.grokVoice.capitalized) {
+                    voiceRow("Голос Grok", value: settingsManager.settings.grokVoice.capitalized) {
                         NeuralVoiceListView(
                             engine: .grok,
-                            title: "Grok Voice",
+                            title: "Голос Grok",
                             selection: $settingsManager.settings.grokVoice,
                             loadVoices: { try await CloudTTSService.fetchGrokVoices() },
                             preview: { await CloudTTSService.grok.speak(NeuralVoiceListView.sampleText, voice: $0) }
                         )
                     }
-                    accountRow("Grok Account", icon: "bolt", connected: settingsManager.settings.isGrokConfigured) {
+                    accountRow("Акаунт Grok", icon: "bolt", connected: settingsManager.settings.isGrokConfigured) {
                         GrokSettingsView()
                     }
                 case .openAI:
-                    voiceRow("OpenAI Voice", value: settingsManager.settings.openAITTSVoice.capitalized) {
+                    voiceRow("Голос OpenAI", value: settingsManager.settings.openAITTSVoice.capitalized) {
                         NeuralVoiceListView(
                             engine: .openAI,
-                            title: "OpenAI Voice",
+                            title: "Голос OpenAI",
                             selection: $settingsManager.settings.openAITTSVoice,
                             voices: CloudTTSService.openAIVoices,
                             preview: { await CloudTTSService.openAI.speak(NeuralVoiceListView.sampleText, voice: $0) }
                         )
                     }
-                    accountRow("OpenAI API Key", icon: "key", connected: settingsManager.settings.isOpenAIAPIAvailable) {
+                    accountRow("Ключ API OpenAI", icon: "key", connected: settingsManager.settings.isOpenAIAPIAvailable) {
                         OpenAISettingsView()
                     }
                 }
             } header: {
-                Text("Output Voice")
+                Text("Голос відповіді")
             } footer: {
                 switch settingsManager.settings.ttsEngine {
                 case .kokoro:
-                    Text("Kokoro is a natural, on-device neural voice — private and offline. Download its model (~600 MB) under Kokoro Model, then it runs entirely on-device.")
+                    Text("Kokoro — природний локальний нейроголос, офлайн і приватний. Завантаж модель (~600 МБ) у розділі «Модель Kokoro». Українська мова в Kokoro не підтримується.")
                 case .grok:
-                    Text("Grok is xAI's natural cloud voice. It uses your Grok sign-in (SuperGrok or API key), follows the language of each reply, and needs an internet connection. Replies are sent to xAI to be spoken.")
+                    Text("Grok — природний хмарний голос xAI. Використовує твій акаунт Grok (SuperGrok або ключ API), відповідає мовою тексту й потребує інтернету. Текст надсилається до xAI для озвучення.")
                 case .openAI:
-                    Text("OpenAI's natural cloud voice (\(CloudTTSService.openAITTSModel)). It needs an OpenAI API key with credits — a ChatGPT subscription doesn't cover speech. Replies are sent to OpenAI to be spoken.")
+                    Text("Природний хмарний голос OpenAI (\(CloudTTSService.openAITTSModel)). Потрібен ключ API OpenAI з кредитами — підписка ChatGPT не покриває озвучення. Відповіді надсилаються до OpenAI.")
                 case .appleSystem:
-                    Text("Apple's built-in system voice. For higher quality, download a Premium/Enhanced voice in iOS Settings → Accessibility → Spoken Content.")
+                    Text("Вбудований системний голос Apple. Для кращої якості завантаж преміум- або покращений голос у налаштуваннях iOS → Доступність → Озвучення вмісту.")
                 }
             }
 
@@ -211,20 +211,20 @@ struct VoiceSettingsView: View {
             Section {
                 Toggle(isOn: $settingsManager.settings.playActivationSound) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Activation Sound")
-                        Text("Play chime on wake word")
+                        Text("Звук активації")
+                        Text("Відтворювати сигнал під час активації")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
             } header: {
-                Text("Feedback")
+                Text("Звуковий відгук")
             }
 
             // Info Section
             Section {
                 HStack {
-                    Text("Supported Phrases")
+                    Text("Підтримувані фрази")
                     Spacer()
                 }
 
@@ -240,12 +240,12 @@ struct VoiceSettingsView: View {
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("Examples")
+                Text("Приклади")
             } footer: {
-                Text("The wake word detection is flexible and will recognize variations like \"OK Vision\" or \"Okay Vision\".")
+                Text("Розпізнавання підтримує варіанти «Привіт, Рей», «Привіт Рей» та «Окей, Віжн».")
             }
         }
-        .navigationTitle("Voice Control")
+        .navigationTitle("Голосове керування")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -254,10 +254,10 @@ struct VoiceSettingsView: View {
     private var samplePhrases: [String] {
         let wake = settingsManager.settings.wakeWord
         return [
-            "\(wake), what's the weather?",
-            "\(wake), take a photo",
-            "\(wake), remind me to...",
-            "\(wake), search for..."
+            "\(wake), яка погода?",
+            "\(wake), зроби фото",
+            "\(wake), нагадай мені…",
+            "\(wake), знайди в інтернеті…"
         ]
     }
 }

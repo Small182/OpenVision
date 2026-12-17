@@ -24,7 +24,8 @@ struct NeuralVoiceListView: View {
     @ObservedObject private var grokTTS = CloudTTSService.grok
     @ObservedObject private var openAITTS = CloudTTSService.openAI
 
-    static let sampleText = "Hello! This is how I sound. I'm your AI assistant."
+    static let sampleText = "Привіт! Ось як звучить мій голос. Я твій помічник."
+    static let kokoroSampleText = "Hello! This is how I sound. I'm your AI assistant."
 
     var body: some View {
         List {
@@ -46,7 +47,7 @@ struct NeuralVoiceListView: View {
                 loaded = try await loadVoices()
                 loadError = nil
             } catch {
-                loadError = "Couldn't load the voice list: \(error.localizedDescription)"
+                loadError = "Не вдалося завантажити список голосів: \(error.localizedDescription)"
             }
         }
         .onChange(of: isAnySpeaking) { _, speaking in
@@ -69,9 +70,9 @@ struct NeuralVoiceListView: View {
 
     private var setupHint: String {
         switch engine {
-        case .kokoro: return "Download the Kokoro model to hear samples."
-        case .grok: return "Sign in to SuperGrok or add an xAI API key in Grok Settings to hear samples."
-        case .openAI: return "Add an OpenAI API key (with credits) in OpenAI Settings to hear samples. A ChatGPT subscription doesn't cover speech."
+        case .kokoro: return "Завантаж модель Kokoro, щоб прослухати зразки."
+        case .grok: return "Увійди до SuperGrok або додай ключ API xAI, щоб прослухати зразки."
+        case .openAI: return "Додай ключ API OpenAI з кредитами, щоб прослухати зразки. Підписка ChatGPT не покриває синтез мовлення."
         case .appleSystem: return ""
         }
     }
@@ -123,7 +124,7 @@ struct NeuralVoiceListView: View {
                 .buttonStyle(.plain)
                 .disabled(!canPreview)
                 .opacity(canPreview ? 1 : 0.35)
-                .accessibilityLabel(previewingId == voice.id ? "Stop sample" : "Play sample of \(voice.name)")
+                .accessibilityLabel(previewingId == voice.id ? "Зупинити зразок" : "Прослухати голос \(voice.name)")
 
                 if selection == voice.id {
                     Image(systemName: "checkmark")
