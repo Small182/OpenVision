@@ -28,10 +28,20 @@ actor RaySupertonic {
         guard let engine else { throw OVSupertonicError.failure("Supertonic недоступний.") }
         let voice = Voice(rawValue: UserDefaults.standard.string(forKey: "supertonicVoice") ?? "F1") ?? .female1
         let lang: SynthesisLanguage = .ukrainian
-        let spokenText = RayUkrainianStress.apply(UkrainianSpeechNormalization.apply(text))
+        let spokenText = RayUkrainianStress.apply(UkrainianProsody.prepare(UkrainianSpeechNormalization.apply(text)))
         let audio = try await engine.synthesize(spokenText, in: lang, with: voice, options: SynthesisOptions(quality: .balanced))
         try Task.checkCancellation()
         guard !audio.samples.isEmpty else { throw OVSupertonicError.failure("Supertonic не повернув звук.") }
         return audio.wavData
+    }
+}
+
+// Preserve sentence punctuation for the model's learned intonation.
+private enum UkrainianProsody {
+    static func prepare(_ text: String) -> String {
+        text.replacingOccurrences(of: "…", with: "...")
+            .replacingOccurrences(of: #"[ \t]+([?!,;:])"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"\n{2,}"#, with: "\n", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
