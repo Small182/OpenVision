@@ -92,6 +92,9 @@ targets:
         products:
           - Tokenizers
       # On-device neural TTS (Kokoro).
+      - package: Supertonic
+        product: Supertonic
+      - sdk: libsqlite3.tbd
       - package: KokoroSwift
         product: KokoroSwift
     preBuildScripts:
@@ -104,6 +107,8 @@ targets:
         basedOnDependencyAnalysis: false
 
 packages:
+  Supertonic:
+    path: .build-deps/supertonic
   meta-wearables-dat-ios:
     url: https://github.com/facebook/meta-wearables-dat-ios
     # Pinned EXACTLY — this SDK rewrites its API most releases, so never float (`from:`).

@@ -99,6 +99,7 @@ final class VoiceCommandService: ObservableObject {
     // MARK: - Audio Engine
 
     private var audioEngine: AVAudioEngine?
+    private var healthTimer: Timer?
 
     /// Throttle for the wake-word auto-restart. On some audio routes (notably the glasses'
     /// Bluetooth HFP mic) the recognizer finalizes immediately, and restarting with no delay
@@ -303,6 +304,13 @@ final class VoiceCommandService: ObservableObject {
         }
 
         isListening = true
+        healthTimer?.invalidate()
+        healthTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.isListening, self.state == .idle, self.isWakeWordEnabled else { return }
+                if self.audioEngine?.isRunning != true || self.recognitionTask == nil || self.recognitionRequest == nil { self.scheduleWakeWordRestart() }
+            }
+        }
         state = isWakeWordEnabled ? .idle : .listening
         print("[VoiceCommand] Started listening - audio engine running")
     }
@@ -359,6 +367,8 @@ final class VoiceCommandService: ObservableObject {
 
     /// Stop listening
     func stopListening() {
+        healthTimer?.invalidate()
+        healthTimer = nil
         recognitionGeneration += 1   // orphan any in-flight callbacks from the dying task
         recognitionTask?.cancel()
         recognitionTask = nil
@@ -562,7 +572,7 @@ final class VoiceCommandService: ObservableObject {
         case .listening, .conversationMode:
             // Strip wake word from transcription (like xmeta does)
             var command = transcription
-            for ww in [wakeWord.lowercased(), "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон", "ok vision", "okay vision", "hey vision", "hi vision"] {
+            for ww in [wakeWord.lowercased(), "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон", "ок віжн", "ок віжен", "окей віжен", "ок візіон", "ok vision", "okay vision", "hey vision", "hi vision"] {
                 if let range = command.lowercased().range(of: ww) {
                     command = String(command[range.upperBound...]).trimmingCharacters(in: .whitespaces)
                     break
@@ -671,7 +681,7 @@ final class VoiceCommandService: ObservableObject {
         let lower = text.lowercased()
         let variations = [
             wakeWord.lowercased(),
-            "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон",
+            "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон", "ок віжн", "ок віжен", "окей віжен", "ок візіон",
             "ok vision", "okay vision", "o.k. vision", "o k vision",
             "hey vision", "hi vision",
             "a vision", "heavy vision", "have vision", "obey vision", "oak vision"
@@ -696,7 +706,7 @@ final class VoiceCommandService: ObservableObject {
         // Check for exact match or common variations/misrecognitions
         let variations = [
             wakeWordLower,
-            "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон",
+            "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон", "ок віжн", "ок віжен", "окей віжен", "ок візіон",
             // OK Vision variants (most reliable)
             "ok vision",
             "okay vision",
@@ -731,7 +741,7 @@ final class VoiceCommandService: ObservableObject {
 
         let variations = [
             wakeWordLower,
-            "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон",
+            "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон", "ок віжн", "ок віжен", "окей віжен", "ок візіон",
             "ok vision", "okay vision", "o.k. vision", "o k vision",
             "hey vision", "hi vision",
             "a vision", "heavy vision", "have vision", "obey vision", "oak vision"
@@ -779,7 +789,7 @@ final class VoiceCommandService: ObservableObject {
         var command = text
         let wakeWordLower = wakeWord.lowercased()
 
-        for prefix in [wakeWordLower, "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон", "hey vision", "ok vision", "okay vision"] {
+        for prefix in [wakeWordLower, "привіт рей", "привіт, рей", "привіт рай", "привіт, рай", "привіт ре й", "привіт рейй", "привіт рэй", "привіт, рэй", "окей віжн", "окей візіон", "ок віжн", "ок віжен", "окей віжен", "ок візіон", "hey vision", "ok vision", "okay vision"] {
             if command.lowercased().hasPrefix(prefix) {
                 command = String(command.dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces)
                 break

@@ -30,6 +30,10 @@ struct CloudVoiceProvider {
 @MainActor
 final class CloudTTSService: ObservableObject {
 
+    static let supertonic = CloudTTSService(provider: CloudVoiceProvider(name: "Supertonic", isReady: { RaySupertonic.assets.isComplete }, selectedVoice: { "F1" }, synthesize: { text, _ in
+        let data = try await RaySupertonic.shared.audio(text)
+        return (data, URLResponse(url: URL(fileURLWithPath: "/supertonic.wav"), mimeType: "audio/wav", expectedContentLength: data.count, textEncodingName: nil))
+    }))
     static let grok = CloudTTSService(provider: .grok)
     static let openAI = CloudTTSService(provider: .openAI)
 
@@ -261,7 +265,7 @@ final class CloudTTSService: ObservableObject {
     private func synthesize(_ text: String, voice: String) async -> AVAudioPCMBuffer? {
         do {
             let (data, response) = try await provider.synthesize(text, voice)
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            guard provider.name == "Supertonic" || (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) == true else {
                 let message = CloudChat.errorMessage(from: data)
                     ?? "HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)"
                 NSLog("[%@] request failed: %@", provider.name, message)

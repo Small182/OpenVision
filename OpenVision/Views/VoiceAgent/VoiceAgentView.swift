@@ -7,6 +7,7 @@
 import SwiftUI
 
 struct VoiceAgentView: View {
+    @ObservedObject private var wakeDiagnostics = VoiceCommandService.shared
     // MARK: - Environment
 
     @EnvironmentObject var settingsManager: SettingsManager
@@ -301,6 +302,9 @@ struct VoiceAgentView: View {
                             .font(.system(size: 30, weight: .bold, design: .rounded))
                             .foregroundColor(Theme.heading)
                         if viewModel.isVoiceReady {
+                            Text(wakeDiagnostics.isListening ? "Мікрофон слухає" : "Мікрофон не слухає")
+                                .font(.caption)
+                            Text(wakeDiagnostics.currentTranscription).font(.caption)
                             Text("Скажи «\(settingsManager.settings.wakeWord)» або натисни на сферу")
                                 .font(.subheadline)
                                 .foregroundColor(Theme.textSecondary)

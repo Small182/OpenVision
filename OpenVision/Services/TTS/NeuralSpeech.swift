@@ -26,6 +26,7 @@ protocol NeuralSpeechEngine: AnyObject {
 enum NeuralSpeech {
     /// The selected neural engine if it can speak right now, else nil (→ Apple system voice).
     static func active(_ settings: AppSettings) -> NeuralSpeechEngine? {
+        if UserDefaults.standard.object(forKey: "ovSupertonicEnabled") as? Bool ?? true, CloudTTSService.supertonic.isReady { return CloudTTSService.supertonic }
         switch settings.ttsEngine {
         case .appleSystem: return nil
         case .kokoro: return KokoroTTSService.shared.isModelReady ? KokoroTTSService.shared : nil
@@ -37,10 +38,11 @@ enum NeuralSpeech {
     /// Whether any neural engine is speaking — checked regardless of the current selection, since
     /// the setting can change mid-reply.
     static var isAnySpeaking: Bool {
-        KokoroTTSService.shared.isSpeaking || CloudTTSService.grok.isSpeaking || CloudTTSService.openAI.isSpeaking
+        CloudTTSService.supertonic.isSpeaking || KokoroTTSService.shared.isSpeaking || CloudTTSService.grok.isSpeaking || CloudTTSService.openAI.isSpeaking
     }
 
     static func stopAll() {
+        CloudTTSService.supertonic.stop()
         KokoroTTSService.shared.stop()
         CloudTTSService.grok.stop()
         CloudTTSService.openAI.stop()

@@ -5,6 +5,9 @@ import SwiftUI
 import AVFoundation
 
 struct VoiceSettingsView: View {
+    @AppStorage("ovSupertonicEnabled") private var supertonicEnabled = true
+    @State private var supertonicStatus = ""
+    @State private var supertonicDownloading = false
     // MARK: - Environment
 
     @EnvironmentObject var settingsManager: SettingsManager
@@ -127,7 +130,17 @@ struct VoiceSettingsView: View {
 
             // TTS Voice Section
             Section {
-                Picker("Синтез мовлення", selection: $settingsManager.settings.ttsEngine) {
+                Toggle("Supertonic — український голос", isOn: $supertonicEnabled)
+                Button(supertonicDownloading ? "Завантаження…" : "Завантажити модель Supertonic") {
+                    supertonicDownloading = true
+                    Task {
+                        do { try await RaySupertonic.shared.download(); supertonicStatus = "Модель готова" }
+                        catch { supertonicStatus = error.localizedDescription }
+                        supertonicDownloading = false
+                    }
+                }.disabled(supertonicDownloading)
+                Text(supertonicStatus.isEmpty ? (RaySupertonic.assets.isComplete ? "Модель готова" : "Потрібне одноразове завантаження") : supertonicStatus).font(.caption)
+                Picker("Резервний синтез мовлення", selection: $settingsManager.settings.ttsEngine) {
                     ForEach(TTSEngineType.allCases) { engine in
                         Text(engine.displayName).tag(engine)
                     }
