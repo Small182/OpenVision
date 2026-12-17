@@ -186,8 +186,8 @@ final class GlassesManager: ObservableObject {
 
         let config = StreamConfiguration(
             videoCodec: .raw,
-            resolution: .medium,
-            frameRate: 30
+            resolution: .high,
+            frameRate: 15
         )
 
         do {

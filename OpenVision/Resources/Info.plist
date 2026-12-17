@@ -156,12 +156,8 @@
     </dict>
 
     <!-- Appearance -->
-    <key>UIUserInterfaceStyle</key>
-    <string>Dark</string>
 
     <!-- Status Bar -->
-    <key>UIStatusBarStyle</key>
-    <string>UIStatusBarStyleLightContent</string>
     <key>UIViewControllerBasedStatusBarAppearance</key>
     <true/>
 </dict>

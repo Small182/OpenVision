@@ -14,6 +14,7 @@ struct OpenVisionApp: App {
 
     // MARK: - App Storage
 
+    @AppStorage("ovAppearance") private var appearance = "light"
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     // MARK: - Initialization
@@ -53,7 +54,7 @@ struct OpenVisionApp: App {
                     OnboardingView(hasCompletedOnboarding: $hasCompletedOnboarding)
                 }
             }
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(appearance == "system" ? nil : appearance == "dark" ? .dark : .light)
             .task {
                 // Telemetry settings persist, but the sink lives in memory — without this a
                 // relaunch (or a jetsam kill during a model switch) silently stopped pushing.

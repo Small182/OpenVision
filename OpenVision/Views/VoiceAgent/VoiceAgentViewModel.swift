@@ -900,7 +900,30 @@ final class VoiceAgentViewModel: ObservableObject {
     // MARK: - Command routing
 
     /// Send command to AI backend
+    func saveGlassesPhoto() async {
+        guard glassesManager.isRegistered else { errorMessage = "Підключи окуляри"; return }
+        let wasStreaming = glassesManager.isStreaming
+        if !wasStreaming { await glassesManager.startStreaming() }
+        var data = await capturePhotoFromGlasses()
+        if data == nil { data = await freshLiveFrame() }
+        if !wasStreaming && glassesManager.isStreaming { await glassesManager.stopStreaming() }
+        guard let data else { errorMessage = "Не вдалося зробити фото"; return }
+        guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else { errorMessage = "Дозволь збереження фото в налаштуваннях iOS"; return }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)
+            }
+            speakNotice("Фото збережено")
+        } catch { errorMessage = error.localizedDescription }
+    }
+
     private func sendCommand(_ command: String) async {
+        let photoCommand = command.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines))
+        if ["зроби фото", "сфотографуй", "зроби фотографію"].contains(photoCommand) {
+            await saveGlassesPhoto()
+            agentState = isSessionActive ? .listening : .idle
+            return
+        }
         let lowerCommand = command.lowercased()
 
         // "Start taking notes": handled here, before any backend, so it works the same everywhere.
@@ -2215,7 +2238,8 @@ final class VoiceAgentViewModel: ObservableObject {
         // (session.capturePhoto) doesn't reliably deliver on this model/SDK — it times out
         // after 5s — whereas a live frame is available immediately. freshLiveFrame() ensures
         // the stream is running, waits for a fresh frame, and restarts a stalled stream.
-        imageData = await freshLiveFrame()
+        imageData = await capturePhotoFromGlasses()
+        if imageData == nil { imageData = await freshLiveFrame() }
 
         NSLog("[OV] captureAndSendPhoto result: %@ (streaming=%@, registered=%@)",
               imageData == nil ? "NO IMAGE" : "\(imageData!.count) bytes",
@@ -2290,7 +2314,7 @@ final class VoiceAgentViewModel: ObservableObject {
         for _ in 0..<25 { // up to ~2.5s
             if let f = glassesManager.lastFrame {
                 NSLog("[OV] fresh live frame acquired")
-                return f.jpegData(compressionQuality: 0.8)
+                return f.jpegData(compressionQuality: 0.95)
             }
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
@@ -2303,7 +2327,7 @@ final class VoiceAgentViewModel: ObservableObject {
         for _ in 0..<30 { // up to ~3s
             if let f = glassesManager.lastFrame {
                 NSLog("[OV] fresh live frame acquired after restart")
-                return f.jpegData(compressionQuality: 0.8)
+                return f.jpegData(compressionQuality: 0.95)
             }
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
@@ -2555,7 +2579,7 @@ final class VoiceAgentViewModel: ObservableObject {
                 }
             }
         } else if let lastFrame = glassesManager.lastFrame,
-                  let jpegData = lastFrame.jpegData(compressionQuality: 0.8) {
+                  let jpegData = lastFrame.jpegData(compressionQuality: 0.95) {
             // Use last frame if available
             do {
                 try await OpenClawService.shared.sendMessage("Here's what I can see.", imageData: jpegData)
@@ -2576,7 +2600,7 @@ final class VoiceAgentViewModel: ObservableObject {
 
         // Capture photo and send to OpenClaw for analysis
         if let lastFrame = glassesManager.lastFrame,
-           let jpegData = lastFrame.jpegData(compressionQuality: 0.8) {
+           let jpegData = lastFrame.jpegData(compressionQuality: 0.95) {
             do {
                 try await OpenClawService.shared.sendMessage(prompt, imageData: jpegData)
                 completion("Image captured and sent for analysis.")

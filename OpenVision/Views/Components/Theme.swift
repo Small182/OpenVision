@@ -6,8 +6,12 @@
 // glow as the single signature accent.
 
 import SwiftUI
+import UIKit
 
 enum Theme {
+    private static func adaptive(_ light: UIColor, _ dark: UIColor) -> Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+    }
     // MARK: - Core accent (emerald)
 
     /// Signature emerald — buttons, active states, the orb.
@@ -21,16 +25,16 @@ enum Theme {
 
     // MARK: - Backgrounds
 
-    static let bg = Color(red: 0.02, green: 0.03, blue: 0.025)           // near-black, faint green
-    static let bgElevated = Color(red: 0.07, green: 0.09, blue: 0.075)   // cards / pills
-    static let bgElevatedStroke = Color.white.opacity(0.08)
+    static let bg = adaptive(.white, UIColor(red: 0.02, green: 0.03, blue: 0.025, alpha: 1))
+    static let bgElevated = adaptive(UIColor(white: 0.96, alpha: 1), UIColor(red: 0.07, green: 0.09, blue: 0.075, alpha: 1))
+    static let bgElevatedStroke = adaptive(UIColor.black.withAlphaComponent(0.08), UIColor.white.withAlphaComponent(0.08))
 
     // MARK: - Text
 
-    static let textPrimary = Color.white
-    static let textSecondary = Color.white.opacity(0.55)
+    static let textPrimary = Color.primary
+    static let textSecondary = Color.secondary
     /// Light-green heading tint (the "Чим допомогти…" look).
-    static let heading = Color(red: 0.62, green: 0.98, blue: 0.66)
+    static let heading = adaptive(UIColor(red: 0.04, green: 0.40, blue: 0.22, alpha: 1), UIColor(red: 0.62, green: 0.98, blue: 0.66, alpha: 1))
 
     // MARK: - Gradients
 
@@ -70,5 +74,5 @@ enum Theme {
     // MARK: - Surfaces
 
     /// Frosted card fill.
-    static let glass = Color.white.opacity(0.05)
+    static let glass = adaptive(UIColor.black.withAlphaComponent(0.04), UIColor.white.withAlphaComponent(0.05))
 }

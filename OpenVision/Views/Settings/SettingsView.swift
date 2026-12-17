@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @AppStorage("ovAppearance") private var appearance = "light"
     // MARK: - Environment
 
     @EnvironmentObject var settingsManager: SettingsManager
@@ -14,6 +15,13 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Вигляд") {
+                    Picker("Тема", selection: $appearance) {
+                        Text("Світла").tag("light")
+                        Text("Темна").tag("dark")
+                        Text("Системна").tag("system")
+                    }
+                }
                 // AI Backend Section
                 Section {
                     NavigationLink {

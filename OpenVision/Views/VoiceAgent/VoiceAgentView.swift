@@ -325,6 +325,12 @@ struct VoiceAgentView: View {
             SwirlOrb(mode: orbMode, size: 250)
                 .onTapGesture { viewModel.toggleSession() }
 
+            Button { Task { await viewModel.saveGlassesPhoto() } } label: {
+                Label("Зробити фото", systemImage: "camera")
+                    .font(.subheadline.weight(.medium))
+            }
+            .buttonStyle(.bordered)
+
             // Status text
             Text(viewModel.agentState.displayText)
                 .font(.title3)
