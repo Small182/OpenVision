@@ -307,7 +307,7 @@ final class VoiceCommandService: ObservableObject {
         healthTimer?.invalidate()
         healthTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                guard let self, self.isListening, self.state == .idle, self.isWakeWordEnabled else { return }
+                guard let self, self.isListening, (self.state == .idle && self.isWakeWordEnabled) || self.state == .conversationMode || self.state == .listening else { return }
                 if self.audioEngine?.isRunning != true || self.recognitionTask == nil || self.recognitionRequest == nil { self.scheduleWakeWordRestart() }
             }
         }
@@ -338,7 +338,7 @@ final class VoiceCommandService: ObservableObject {
         // conversation timeout returned to idle with a dead recognizer — and every "Ok Vision"
         // after that hit silence. (`.listening`/`.processing` are excluded on purpose: their
         // restarts are owned by handleCommandComplete / the TTS flow.)
-        let needsAlwaysOnRecognizer = (state == .idle && isWakeWordEnabled) || state == .conversationMode
+        let needsAlwaysOnRecognizer = (state == .idle && isWakeWordEnabled) || state == .conversationMode || state == .listening
         guard ended, isListening, needsAlwaysOnRecognizer else { return }
         if let error { print("[VoiceCommand] Recognizer ended (\(error.localizedDescription)) — will relaunch listener") }
         scheduleWakeWordRestart()
@@ -358,7 +358,7 @@ final class VoiceCommandService: ObservableObject {
             // mode. The state may legitimately have flipped between scheduling and firing (e.g.
             // conversationMode → timeout → idle); both still need a live recognizer.
             let stillNeedsRecognizer = (self.state == .idle && self.isWakeWordEnabled)
-                || self.state == .conversationMode
+                || self.state == .conversationMode || self.state == .listening
             guard self.isListening, stillNeedsRecognizer else { return }
             self.lastRecognizerRestart = Date()
             self.restartRecognition()
@@ -401,10 +401,9 @@ final class VoiceCommandService: ObservableObject {
 
     /// Enter conversation mode (no wake word needed for follow-ups)
     func enterConversationMode() {
+        state = .conversationMode
         // Restart recognition to clear accumulated transcription
         restartRecognition()
-
-        state = .conversationMode
         hasSpokenThisTurn = false
         currentTranscription = ""
 
