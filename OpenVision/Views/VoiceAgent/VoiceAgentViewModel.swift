@@ -1,3 +1,4 @@
+import Photos
 // OpenVision - VoiceAgentViewModel.swift
 // MVVM: all voice-session orchestration for the main screen lives here — session lifecycle,
 // command routing, live video, face intents, photo capture, TTS streaming, and history.
