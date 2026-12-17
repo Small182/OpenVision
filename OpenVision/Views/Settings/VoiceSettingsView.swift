@@ -130,6 +130,7 @@ struct VoiceSettingsView: View {
 
             // TTS Voice Section
             Section {
+                NavigationLink("Словник українських наголосів") { UkrainianStressSettings() }
                 Toggle("Supertonic — український голос", isOn: $supertonicEnabled)
                 Button(supertonicDownloading ? "Завантаження…" : "Завантажити модель Supertonic") {
                     supertonicDownloading = true
