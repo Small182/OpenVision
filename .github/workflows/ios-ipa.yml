@@ -10,11 +10,14 @@ permissions:
 
 concurrency:
   group: openvision-ua-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -35,8 +38,16 @@ jobs:
       - name: Check Xcode and Metal
         run: |
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          df -h .
           test "$(uname -m)" = arm64
           xcrun --sdk iphoneos --find metal || xcodebuild -downloadComponent MetalToolchain
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: .spm
+          key: spm-macos-26-xcode-26.6-${{ hashFiles('OpenVision.xcodeproj/project.pbxproj', 'project.yml') }}
 
       - name: Build unsigned Release app
         run: |
@@ -54,7 +65,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY= \
-            DEVELOPMENT_TEAM=
+            DEVELOPMENT_TEAM= 2>&1 | tee xcodebuild.log
 
       - name: Package IPA
         run: |
@@ -73,5 +84,7 @@ jobs:
         if: failure()
         with:
           name: OpenVision-UA-build-logs
-          path: DerivedData/Logs/Build/*.xcactivitylog
+          path: |
+            xcodebuild.log
+            DerivedData/Logs/Build/*.xcactivitylog
           if-no-files-found: ignore
