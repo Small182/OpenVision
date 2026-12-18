@@ -905,14 +905,18 @@ final class VoiceAgentViewModel: ObservableObject {
     // MARK: - Command routing
 
     /// Send command to AI backend
+    private var isSavingGlassesPhoto = false
+
     func saveGlassesPhoto() async {
+        guard !isSavingGlassesPhoto else { return }
+        isSavingGlassesPhoto = true
+        defer { isSavingGlassesPhoto = false }
         guard glassesManager.isRegistered else { errorMessage = "Підключи окуляри"; return }
         let wasStreaming = glassesManager.isStreaming
         if !wasStreaming { await glassesManager.startStreaming() }
-        var data = await capturePhotoFromGlasses()
-        if data == nil { data = await freshLiveFrame() }
+        let data = await capturePhotoFromGlasses(timeoutSeconds: 45)
         if !wasStreaming && glassesManager.isStreaming { await glassesManager.stopStreaming() }
-        guard let data else { errorMessage = "Не вдалося зробити фото"; return }
+        guard let data else { errorMessage = "Не вдалося отримати оригінальне фото з окулярів. Спробуй ще раз."; return }
         guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else { errorMessage = "Дозволь збереження фото в налаштуваннях iOS"; return }
         do {
             try await PHPhotoLibrary.shared().performChanges {
@@ -2287,14 +2291,15 @@ final class VoiceAgentViewModel: ObservableObject {
     }
 
     /// Capture photo from glasses and return the data
-    private func capturePhotoFromGlasses() async -> Data? {
+    private func capturePhotoFromGlasses(timeoutSeconds: Int = 5) async -> Data? {
         // Clear any stale photo before requesting a fresh capture.
         glassesManager.lastPhotoData = nil
         NSLog("[OV] capturePhotoFromGlasses: requesting capture (streaming=%@)", glassesManager.isStreaming ? "yes" : "no")
         await glassesManager.capturePhoto()
 
         // Wait for photo data to appear (poll for up to 5 seconds)
-        for _ in 0..<50 {
+        for _ in 0..<(timeoutSeconds * 10) {
+            if Task.isCancelled { return nil }
             if let photoData = glassesManager.lastPhotoData {
                 glassesManager.lastPhotoData = nil
                 NSLog("[OV] Photo captured: %d bytes", photoData.count)
@@ -2303,7 +2308,7 @@ final class VoiceAgentViewModel: ObservableObject {
             try? await Task.sleep(nanoseconds: 100_000_000) // 100ms
         }
 
-        NSLog("[OV] Photo capture TIMED OUT after 5s")
+        NSLog("[OV] Photo capture TIMED OUT after %d seconds", timeoutSeconds)
         return nil
     }
 
