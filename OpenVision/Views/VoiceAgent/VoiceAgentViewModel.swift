@@ -271,11 +271,11 @@ final class VoiceAgentViewModel: ObservableObject {
         if isSessionActive {
             stopSession()
         } else {
-            startSession()
+            startSession(playActivation: true)
         }
     }
 
-    func startSession() {
+    func startSession(playActivation: Bool = false) {
         // Meeting notes own the mic and the audio route until they stop.
         guard !meetingNotes.isActive else {
             errorMessage = "Триває запис зустрічі. Спочатку зупини його."
@@ -301,6 +301,10 @@ final class VoiceAgentViewModel: ObservableObject {
 
         // Configure audio routing for glasses if registered
         configureAudioForGlasses()
+        if playActivation {
+            HapticFeedback.medium()
+            soundService.playWakeWordSound()
+        }
 
         // Connect to AI backend
         Task {

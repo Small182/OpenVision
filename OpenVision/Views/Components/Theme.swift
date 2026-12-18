@@ -15,13 +15,13 @@ enum Theme {
     // MARK: - Core accent (emerald)
 
     /// Signature emerald — buttons, active states, the orb.
-    static let accent = Color(red: 0.16, green: 0.85, blue: 0.47)        // ~#29D978
+    static let accent = Color(red: 0.05, green: 0.42, blue: 0.91)        // ~#29D978
     /// Brighter tint for highlights / glow cores.
-    static let accentBright = Color(red: 0.45, green: 0.96, blue: 0.58)  // ~#73F594
+    static let accentBright = Color(red: 0.39, green: 0.73, blue: 1.0)  // ~#73F594
     /// Deeper emerald for gradient shadows.
-    static let accentDeep = Color(red: 0.04, green: 0.55, blue: 0.30)    // ~#0A8C4D
+    static let accentDeep = Color(red: 0.03, green: 0.25, blue: 0.72)    // ~#0A8C4D
     /// Luminous green used for glows.
-    static let glow = Color(red: 0.22, green: 0.95, blue: 0.52)
+    static let glow = Color(red: 0.23, green: 0.60, blue: 1.0)
 
     // MARK: - Backgrounds
 
@@ -34,14 +34,14 @@ enum Theme {
     static let textPrimary = Color.primary
     static let textSecondary = Color.secondary
     /// Light-green heading tint (the "Чим допомогти…" look).
-    static let heading = adaptive(UIColor(red: 0.04, green: 0.40, blue: 0.22, alpha: 1), UIColor(red: 0.62, green: 0.98, blue: 0.66, alpha: 1))
+    static let heading = adaptive(UIColor(red: 0.04, green: 0.30, blue: 0.72, alpha: 1), UIColor(red: 0.55, green: 0.78, blue: 1, alpha: 1))
 
     // MARK: - Gradients
 
     /// Primary CTA / active pill fill (top-lit emerald).
     static var buttonGradient: LinearGradient {
         LinearGradient(
-            colors: [Color(red: 0.34, green: 0.96, blue: 0.58), Color(red: 0.10, green: 0.78, blue: 0.42)],
+            colors: [accentBright, accent],
             startPoint: .top, endPoint: .bottom
         )
     }

@@ -165,7 +165,7 @@ struct VoiceAgentView: View {
             } else {
                 StatusPill(
                     status: settingsManager.settings.backendDisplayName,
-                    color: viewModel.agentState == .idle ? .gray : .green,
+                    color: viewModel.agentState == .idle ? .gray : Theme.accent,
                     isConnected: viewModel.agentState != .idle && viewModel.agentState != .connecting
                 )
             }
@@ -189,7 +189,7 @@ struct VoiceAgentView: View {
             } label: {
                 Image(systemName: meetingNotes.isActive ? "stop.circle.fill" : "note.text")
                     .font(.title2)
-                    .foregroundColor(meetingNotes.isActive ? .orange : .white)
+                    .foregroundColor(meetingNotes.isActive ? .orange : Theme.accent)
                     .padding(.horizontal, 4)
             }
             .accessibilityLabel(meetingNotes.isActive ? "Зупинити запис зустрічі" : "Почати запис зустрічі")
@@ -201,7 +201,7 @@ struct VoiceAgentView: View {
                 } label: {
                     Image(systemName: viewModel.isRecording ? "stop.circle.fill" : "record.circle")
                         .font(.title2)
-                        .foregroundColor(viewModel.isRecording ? .red : .white)
+                        .foregroundColor(viewModel.isRecording ? .red : Theme.accent)
                         .padding(.horizontal, 4)
                 }
                 .accessibilityLabel(viewModel.isRecording ? "Зупинити запис" : "Записати відео від першої особи")
@@ -210,7 +210,7 @@ struct VoiceAgentView: View {
             // Glasses status
             HStack(spacing: 8) {
                 Image(systemName: "eyeglasses")
-                    .foregroundColor(glassesManager.isRegistered ? .green : .gray)
+                    .foregroundColor(glassesManager.isRegistered ? Theme.accent : .gray)
 
                 if glassesManager.isStreaming {
                     Circle()
