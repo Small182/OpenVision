@@ -75,20 +75,17 @@ struct MainTabView: View {
         }
         .tint(Theme.accent)
         .onAppear {
-            // Customize tab bar appearance for dark mode
             let appearance = UITabBarAppearance()
             appearance.configureWithOpaqueBackground()
-            appearance.backgroundColor = UIColor(white: 0.05, alpha: 0.95)
-
-            // Normal state
-            appearance.stackedLayoutAppearance.normal.iconColor = .gray
-            appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.gray]
-
-            // Selected state — emerald accent (matches Theme.accent)
-            let accent = UIColor(red: 0.16, green: 0.85, blue: 0.47, alpha: 1)
-            appearance.stackedLayoutAppearance.selected.iconColor = accent
-            appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: accent]
-
+            appearance.backgroundColor = .systemBackground
+            let accent = UIColor(Theme.accent)
+            for layout in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+                layout.normal.iconColor = .secondaryLabel
+                layout.normal.titleTextAttributes = [.foregroundColor: UIColor.secondaryLabel]
+                layout.selected.iconColor = accent
+                layout.selected.titleTextAttributes = [.foregroundColor: accent]
+            }
+            UITabBar.appearance().tintColor = accent
             UITabBar.appearance().standardAppearance = appearance
             UITabBar.appearance().scrollEdgeAppearance = appearance
         }
