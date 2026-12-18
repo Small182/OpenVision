@@ -11,6 +11,7 @@ struct VoiceAgentView: View {
 
     @EnvironmentObject var settingsManager: SettingsManager
     @EnvironmentObject var glassesManager: GlassesManager
+    @EnvironmentObject var conversationManager: ConversationManager
 
     // MARK: - ViewModel
 
@@ -77,21 +78,17 @@ struct VoiceAgentView: View {
                     .padding(.top, 8)
                     .transition(.opacity)
                 }
-                Spacer()
-                centerContent
-                Spacer()
-            }
-
-            // Transcript floats over the bottom; growing text stays inside its own card and doesn't
-            // move the orb.
-            if settingsManager.settings.showTranscripts
-                && (!viewModel.userTranscript.isEmpty || !viewModel.aiTranscript.isEmpty || viewModel.agentState == .thinking) {
-                VStack {
-                    Spacer()
+                if settingsManager.settings.showTranscripts && (!chatMessages.isEmpty || !viewModel.userTranscript.isEmpty || !viewModel.aiTranscript.isEmpty || viewModel.agentState == .thinking) {
                     transcriptArea
-                        .padding(.bottom, 28)
+                        .frame(maxHeight: .infinity)
+                    centerContent
+                        .scaleEffect(0.55)
+                        .frame(height: 175)
+                } else {
+                    Spacer()
+                    centerContent
+                    Spacer()
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
             // Error overlay
@@ -344,13 +341,54 @@ struct VoiceAgentView: View {
 
     // Bubbles float directly over the background (no outer card box — the old GlassCard wrapper
     // was a mostly-empty gray slab).
+    private var chatMessages: [Message] {
+        (conversationManager.currentConversation?.messages ?? []).filter { $0.role == .user || $0.role == .assistant }
+    }
+
     private var transcriptArea: some View {
-        TranscriptView(
-            userText: viewModel.userTranscript,
-            aiText: viewModel.aiTranscript,
-            isAIStreaming: viewModel.agentState == .speaking
-        )
-        .padding(.horizontal, 20)
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(chatMessages) { message in
+                        chatBubble(message.content, user: message.role == .user)
+                    }
+                    if viewModel.isLiveVideoMode, !viewModel.userTranscript.isEmpty,
+                       chatMessages.last(where: { $0.role == .user })?.content != viewModel.userTranscript {
+                        chatBubble(viewModel.userTranscript, user: true)
+                    }
+                    if !viewModel.aiTranscript.isEmpty,
+                       chatMessages.last?.role == .user || (viewModel.isLiveVideoMode && chatMessages.last?.content != viewModel.aiTranscript) {
+                        chatBubble(viewModel.aiTranscript, user: false)
+                    }
+                    if viewModel.agentState == .thinking {
+                        ProgressView().tint(Theme.accent)
+                    }
+                    Color.clear.frame(height: 1).id("chat-bottom")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+            }
+            .onAppear { proxy.scrollTo("chat-bottom", anchor: .bottom) }
+            .onChange(of: chatMessages.count) { _, _ in
+                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("chat-bottom", anchor: .bottom) }
+            }
+            .onChange(of: viewModel.aiTranscript) { _, _ in
+                proxy.scrollTo("chat-bottom", anchor: .bottom)
+            }
+        }
+    }
+
+    private func chatBubble(_ content: String, user: Bool) -> some View {
+        HStack {
+            if user { Spacer(minLength: 40) }
+            Text(content)
+                .font(.body)
+                .foregroundStyle(user ? Color.white : Theme.textPrimary)
+                .padding(12)
+                .background(user ? Theme.accent : Theme.bgElevated, in: RoundedRectangle(cornerRadius: 17))
+                .textSelection(.enabled)
+            if !user { Spacer(minLength: 40) }
+        }
     }
 
     // MARK: - Error Overlay
